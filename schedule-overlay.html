@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Schedule Overlay - Blue Gaming</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,700;1,700&family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: transparent;
+    overflow: hidden;
+    padding: 18px;
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+  }
+
+  .sched-stage {
+    position: relative;
+    display: inline-flex;
+    width: 390px;
+    max-width: 100%;
+  }
+
+  .sched-shell {
+    position: relative;
+    width: 100%;
+    padding: 3px;
+    border-radius: 16px;
+    background: linear-gradient(120deg, #00f2fe, #0051ff, #ffffff, #00f2fe, #0051ff);
+    background-size: 300% 300%;
+    animation: borderFlow 3.4s linear infinite, cardFloat 4s ease-in-out infinite, popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 0 24px rgba(0, 168, 255, 0.72);
+  }
+
+  @keyframes borderFlow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+
+  @keyframes cardFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3px); }
+  }
+
+  @keyframes popIn {
+    0% { opacity: 0; transform: scale(0.86) translateY(12px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .sched-panel {
+    position: relative;
+    width: 100%;
+    background: radial-gradient(circle at top left, rgba(16, 44, 104, 0.97), rgba(5, 11, 28, 0.98) 82%);
+    border-radius: 13px;
+    padding: 12px 15px 14px;
+    color: #ffffff;
+    overflow: hidden;
+  }
+
+  .cyber-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0, 242, 254, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 242, 254, 0.08) 1px, transparent 1px);
+    background-size: 14px 14px;
+    animation: gridScroll 8s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes gridScroll {
+    0% { background-position: 0 0; }
+    100% { background-position: 28px 28px; }
+  }
+
+  .sched-panel::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 242, 254, 0.18), transparent);
+    transform: skewX(-25deg);
+    animation: lightSweep 4.2s infinite ease-in-out;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  @keyframes lightSweep {
+    0% { left: -120%; }
+    45% { left: 160%; }
+    100% { left: 160%; }
+  }
+
+  .sched-top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(0, 242, 254, 0.3);
+  }
+
+  .sched-title {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: 1.4px;
+    color: #00f2fe;
+    text-transform: uppercase;
+  }
+
+  .sched-sub {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    color: #93c5fd;
+    letter-spacing: 0.8px;
+  }
+
+  .slot-list {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .slot-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 11px;
+    border-radius: 10px;
+    background: rgba(4, 12, 30, 0.78);
+    border: 1px solid rgba(0, 210, 255, 0.25);
+    transition: all 0.2s ease;
+  }
+
+  .slot-row.active-slot {
+    background: rgba(0, 168, 255, 0.2);
+    border-color: #00f2fe;
+    box-shadow: 0 0 14px rgba(0, 242, 254, 0.35);
+  }
+
+  .slot-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .slot-name {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+
+  .slot-row.active-slot .slot-name {
+    color: #00f2fe;
+  }
+
+  .slot-desc {
+    font-size: 12px;
+    font-weight: 700;
+    color: #94a3b8;
+    letter-spacing: 0.5px;
+  }
+
+  .slot-right {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+  }
+
+  .slot-time {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 900;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+
+  .live-tag {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: #2ecc71;
+    color: #05170c;
+    letter-spacing: 0.8px;
+    animation: blinkBadge 1.3s infinite alternate;
+  }
+
+  @keyframes blinkBadge {
+    from { opacity: 0.75; }
+    to { opacity: 1; }
+  }
+
+  .note-footer {
+    position: relative;
+    z-index: 2;
+    margin-top: 9px;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(0, 242, 254, 0.25);
+    font-size: 12px;
+    font-weight: 700;
+    color: #bae6fd;
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+
+<div class="sched-stage" id="schedStage"></div>
+
+<script>
+  const SCHED_ROOM_ID = 'safuan-efootball-schedule-2026';
+  let lastTs = 0;
+
+  function esc(str) {
+    const d = document.createElement('div');
+    d.textContent = str || '';
+    return d.innerHTML;
+  }
+
+  function renderSchedule(payload) {
+    if (!payload || payload.type !== 'SCHED_EVENT') return;
+    if (payload.ts && payload.ts === lastTs) return;
+    if (payload.ts) lastTs = payload.ts;
+
+    const stage = document.getElementById('schedStage');
+
+    if (payload.action === 'HIDE') {
+      stage.innerHTML = '';
+      return;
+    }
+
+    const revLabel = (payload.revLabel || 'REVIEW SQ').trim() || 'REVIEW SQ';
+    const revTime = (payload.revTime || 'SAMPAI 10:30 PM').trim() || '-';
+    const friLabel = (payload.friLabel || 'FRIENDLY').trim() || 'FRIENDLY';
+    const friTime = (payload.friTime || 'START 10:30 PM').trim() || '-';
+    const activeSlot = payload.activeSlot || 'NONE'; // 'REV' | 'FRI' | 'NONE'
+    const footerNote = (payload.footerNote || '').trim();
+
+    stage.innerHTML = `
+      <div class="sched-shell">
+        <div class="sched-panel">
+          <div class="cyber-grid"></div>
+          <div class="sched-top">
+            <span class="sched-title">SESI LIVE HARI INI</span>
+            <span class="sched-sub">EFOOTBALL</span>
+          </div>
+
+          <div class="slot-list">
+            <div class="slot-row ${activeSlot === 'REV' ? 'active-slot' : ''}">
+              <div class="slot-left">
+                <span class="slot-name">${esc(revLabel)}</span>
+                <span class="slot-desc">MARKAH &amp; SQ VIEW</span>
+              </div>
+              <div class="slot-right">
+                <span class="slot-time">${esc(revTime)}</span>
+                ${activeSlot === 'REV' ? '<span class="live-tag">SEDANG JALAN</span>' : ''}
+              </div>
+            </div>
+
+            <div class="slot-row ${activeSlot === 'FRI' ? 'active-slot' : ''}">
+              <div class="slot-left">
+                <span class="slot-name">${esc(friLabel)}</span>
+                <span class="slot-desc">GILIRAN PENONTON</span>
+              </div>
+              <div class="slot-right">
+                <span class="slot-time">${esc(friTime)}</span>
+                ${activeSlot === 'FRI' ? '<span class="live-tag">SEDANG JALAN</span>' : ''}
+              </div>
+            </div>
+          </div>
+
+          ${footerNote ? `<div class="note-footer">${esc(footerNote)}</div>` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  let peer = null;
+  function initPeer() {
+    if (peer && !peer.destroyed) return;
+    peer = new Peer(SCHED_ROOM_ID);
+
+    peer.on('connection', (conn) => {
+      conn.on('data', (data) => renderSchedule(data));
+    });
+
+    peer.on('disconnected', () => {
+      setTimeout(() => {
+        if (peer && !peer.destroyed) peer.reconnect();
+      }, 2000);
+    });
+
+    peer.on('error', () => {
+      peer.destroy();
+      peer = null;
+      setTimeout(initPeer, 2500);
+    });
+  }
+
+  initPeer();
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'sched_last_event' && e.newValue) {
+      renderSchedule(JSON.parse(e.newValue));
+    }
+  });
+</script>
+</body>
+</html>

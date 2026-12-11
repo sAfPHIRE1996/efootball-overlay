@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Overlay Review SQ</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,700;1,700&family=Orbitron:wght@700;900&family=Rajdhani:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #00f2fe;
+    --secondary: #0066ff;
+    --accent: #ffffff;
+    --glow: rgba(0, 242, 254, 0.8);
+    --bg1: rgba(12, 34, 84, 0.96);
+    --bg2: rgba(5, 10, 24, 0.98);
+    --grade-color: #00f2fe;
+    --grade-glow: rgba(0, 242, 254, 0.85);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: transparent; overflow: hidden; padding: 24px; font-family: 'Rajdhani', sans-serif; min-height: 100vh; display: flex; align-items: flex-start; }
+  .stage { position: relative; display: inline-flex; flex-direction: column; gap: 12px; min-width: 460px; max-width: 560px; }
+
+  .card-shell {
+    position: relative;
+    padding: 3px;
+    border-radius: 18px;
+    background: linear-gradient(120deg, var(--primary), var(--secondary), var(--accent), var(--primary));
+    background-size: 300% 300%;
+    animation: borderSpin 3s linear infinite, cardFloat 3.8s ease-in-out infinite, popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 0 28px var(--glow);
+  }
+
+  @keyframes borderSpin { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
+  @keyframes cardFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+  @keyframes popIn { 0% { opacity: 0; transform: scale(0.84) translateY(12px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+
+  .card-inner { position: relative; border-radius: 15px; background: radial-gradient(circle at top left, var(--bg1), var(--bg2) 80%); padding: 16px 20px; color: #ffffff; overflow: hidden; }
+
+  .grid-bg {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    background-size: 16px 16px;
+    animation: gridMove 7s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes gridMove { 0% { background-position: 0 0; } 100% { background-position: 32px 32px; } }
+
+  .card-inner::after {
+    content: ''; position: absolute; top: 0; left: -120%; width: 55%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transform: skewX(-25deg); animation: sweep 3.6s infinite ease-in-out; pointer-events: none;
+  }
+
+  @keyframes sweep { 0% { left: -120%; } 45% { left: 160%; } 100% { left: 160%; } }
+
+  .header-row { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1.5px solid rgba(255, 255, 255, 0.16); }
+  .tag-title { font-family: 'Chakra Petch', sans-serif; font-size: 18px; font-weight: 700; font-style: italic; letter-spacing: 1.5px; color: var(--primary); text-shadow: 0 0 12px var(--glow); }
+  .mode-pill { font-family: 'Orbitron', sans-serif; font-size: 10px; padding: 3px 8px; border-radius: 6px; background: rgba(255, 255, 255, 0.1); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.25); }
+
+  .step-focus { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 6px 2px; }
+  .step-sub { font-size: 14px; font-weight: 700; letter-spacing: 1.2px; color: #cbd5e1; text-transform: uppercase; }
+  .step-big { font-family: 'Orbitron', sans-serif; font-size: 40px; font-weight: 900; color: #ffffff; text-shadow: 0 0 18px var(--glow); animation: bigPulse 1.5s infinite alternate ease-in-out; }
+  @keyframes bigPulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+
+  .step-badge-right { font-family: 'Chakra Petch', sans-serif; font-size: 18px; font-weight: 700; padding: 6px 14px; border-radius: 10px; background: rgba(255, 255, 255, 0.12); border: 1px solid var(--primary); color: var(--primary); text-transform: uppercase; }
+
+  .chips-bar { position: relative; z-index: 2; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.12); display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .chip { background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 8px; padding: 6px 8px; text-align: center; }
+  .chip-k { font-size: 11px; color: #94a3b8; font-weight: 700; }
+  .chip-v { font-family: 'Orbitron', sans-serif; font-size: 15px; font-weight: 900; color: #ffffff; }
+
+  .result-box { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .score-num { font-family: 'Orbitron', sans-serif; font-size: 52px; font-weight: 900; line-height: 1; color: var(--primary); text-shadow: 0 0 22px var(--glow); animation: scorePop 1.4s infinite alternate ease-in-out; }
+  @keyframes scorePop { from { transform: scale(1); } to { transform: scale(1.07); } }
+
+  .grade-box { text-align: right; }
+  .grade-letter { font-family: 'Orbitron', sans-serif; font-size: 46px; font-weight: 900; line-height: 1; color: var(--grade-color); text-shadow: 0 0 18px var(--grade-glow); }
+  .grade-desc { font-family: 'Chakra Petch', sans-serif; font-size: 20px; font-weight: 700; color: #ffffff; letter-spacing: 0.8px; }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage"></div>
+
+<script>
+  const ROOM_ID = 'ef-sq-2026-rx9k';
+  let lastSeenTs = 0;
+
+  const BLUE_GAMING_THEME = {
+    name: 'BLUE GAMING', primary: '#00f2fe', secondary: '#0066ff', accent: '#ffffff',
+    glow: 'rgba(0, 242, 254, 0.8)', bg1: 'rgba(12, 34, 84, 0.96)', bg2: 'rgba(5, 10, 24, 0.98)',
+    gradeColor: '#00f2fe', gradeGlow: 'rgba(0, 242, 254, 0.85)'
+  };
+
+  const GRADE_THEMES = {
+    A: { name: 'GRED A • CEMERLANG', primary: '#34d399', secondary: '#059669', accent: '#fde047', glow: 'rgba(52, 211, 153, 0.85)', bg1: 'rgba(7, 59, 46, 0.96)', bg2: 'rgba(4, 18, 15, 0.98)', gradeColor: '#fde047', gradeGlow: 'rgba(253, 224, 71, 0.9)' },
+    B: { name: 'GRED B • KEPUJIAN', primary: '#00f2fe', secondary: '#0284c7', accent: '#bae6fd', glow: 'rgba(0, 242, 254, 0.85)', bg1: 'rgba(10, 38, 89, 0.96)', bg2: 'rgba(5, 12, 28, 0.98)', gradeColor: '#00f2fe', gradeGlow: 'rgba(0, 242, 254, 0.9)' },
+    C: { name: 'GRED C • BAIK', primary: '#38bdf8', secondary: '#2563eb', accent: '#e0f2fe', glow: 'rgba(56, 189, 248, 0.8)', bg1: 'rgba(14, 33, 74, 0.96)', bg2: 'rgba(6, 12, 26, 0.98)', gradeColor: '#7dd3fc', gradeGlow: 'rgba(125, 211, 252, 0.85)' },
+    D: { name: 'GRED D • MEMUASKAN', primary: '#facc15', secondary: '#ca8a04', accent: '#fef08a', glow: 'rgba(250, 204, 21, 0.8)', bg1: 'rgba(78, 56, 9, 0.96)', bg2: 'rgba(20, 14, 4, 0.98)', gradeColor: '#facc15', gradeGlow: 'rgba(250, 204, 21, 0.85)' },
+    E: { name: 'GRED E • PASS', primary: '#fb923c', secondary: '#ea580c', accent: '#fed7aa', glow: 'rgba(251, 146, 60, 0.8)', bg1: 'rgba(82, 34, 11, 0.96)', bg2: 'rgba(22, 9, 4, 0.98)', gradeColor: '#fb923c', gradeGlow: 'rgba(251, 146, 60, 0.85)' },
+    F: { name: 'GRED F • FAIL', primary: '#f87171', secondary: '#dc2626', accent: '#fecaca', glow: 'rgba(248, 113, 113, 0.85)', bg1: 'rgba(84, 15, 24, 0.96)', bg2: 'rgba(22, 5, 8, 0.98)', gradeColor: '#f87171', gradeGlow: 'rgba(248, 113, 113, 0.9)' }
+  };
+
+  let activeTheme = BLUE_GAMING_THEME;
+
+  function applyTheme(t) {
+    activeTheme = t;
+    const r = document.documentElement;
+    r.style.setProperty('--primary', t.primary);
+    r.style.setProperty('--secondary', t.secondary);
+    r.style.setProperty('--accent', t.accent);
+    r.style.setProperty('--glow', t.glow);
+    r.style.setProperty('--bg1', t.bg1);
+    r.style.setProperty('--bg2', t.bg2);
+    r.style.setProperty('--grade-color', t.gradeColor);
+    r.style.setProperty('--grade-glow', t.gradeGlow);
+  }
+
+  function divRankNote(num) {
+    if (num === null) return '-';
+    if (num <= 2) return 'PADU KERAS';
+    if (num <= 5) return 'PADU';
+    if (num <= 7) return 'SEDERHANA';
+    return 'NUB / AWAL';
+  }
+
+  function renderPayload(payload) {
+    if (!payload || payload.type !== 'SQ_EVENT') return;
+    if (payload.ts && payload.ts === lastSeenTs) return;
+    if (payload.ts) lastSeenTs = payload.ts;
+
+    if (payload.step === 'RESET') {
+      applyTheme(BLUE_GAMING_THEME);
+      document.getElementById('stage').innerHTML = '';
+      return;
+    }
+
+    if (payload.step === 'RESULT' && GRADE_THEMES[payload.grade]) {
+      applyTheme(GRADE_THEMES[payload.grade]);
+    } else {
+      applyTheme(BLUE_GAMING_THEME);
+    }
+
+    const s = payload.state || {};
+    const aiText = s.divAI ? `DIV ${s.divAI}` : '-';
+    const pvpText = s.divPVP ? `DIV ${s.divPVP}` : '-';
+    const sqText = s.sq || '-';
+    const sultanText = s.sultan !== null && s.sultan !== undefined ? `${s.sultan} ★` : '-';
+
+    let mainHtml = '';
+    let headerLabel = 'REVIEW SQUAD';
+
+    if (payload.step === 'AI') {
+      headerLabel = 'DIVISION AI';
+      mainHtml = `<div class="step-focus"><div><div class="step-sub">TAHAP DIVISION AI</div><div class="step-big">DIV AI ${s.divAI}</div></div><div class="step-badge-right">${divRankNote(s.divAI)}</div></div>`;
+    } else if (payload.step === 'PVP') {
+      headerLabel = 'DIVISION PVP';
+      mainHtml = `<div class="step-focus"><div><div class="step-sub">TAHAP DIVISION PVP</div><div class="step-big">DIV PVP ${s.divPVP}</div></div><div class="step-badge-right">${divRankNote(s.divPVP)}</div></div>`;
+    } else if (payload.step === 'SQ') {
+      headerLabel = 'SUSUNAN SQ';
+      const note = s.sq === 'GOOD' ? 'SUSUNAN PADU' : 'SUSUNAN PERLU ADJUST';
+      mainHtml = `<div class="step-focus"><div><div class="step-sub">PENILAIAN SUSUNAN</div><div class="step-big">${s.sq}</div></div><div class="step-badge-right">${note}</div></div>`;
+    } else if (payload.step === 'SULTAN') {
+      headerLabel = 'STATUS SULTAN';
+      const starsDisplay = s.sultan === 0 ? '0 ★ (FREE)' : `${'★'.repeat(s.sultan)} (${s.sultan}/5)`;
+      const badgeLabel = s.sultan === 0 ? 'NO SULTAN' : `SULTAN ${s.sultan} ★`;
+      mainHtml = `<div class="step-focus"><div><div class="step-sub">KEKAYAAN SQUAD</div><div class="step-big">${starsDisplay}</div></div><div class="step-badge-right">${badgeLabel}</div></div>`;
+    } else if (payload.step === 'RESULT') {
+      headerLabel = 'KEPUTUSAN SQUAD';
+      mainHtml = `<div class="result-box"><div><div class="step-sub">MARKAH KESELURUHAN</div><div class="score-num">${payload.score}<span style="font-size:24px;">/100</span></div></div><div class="grade-box"><div class="grade-letter">GRED ${payload.grade}</div><div class="grade-desc">${payload.gradeLabel}</div></div></div>`;
+    }
+
+    document.getElementById('stage').innerHTML = `
+      <div class="card-shell">
+        <div class="card-inner">
+          <div class="grid-bg"></div>
+          <div class="header-row">
+            <span class="tag-title">${headerLabel}</span>
+            <span class="mode-pill">${activeTheme.name}</span>
+          </div>
+          ${mainHtml}
+          <div class="chips-bar">
+            <div class="chip"><div class="chip-k">DIV AI</div><div class="chip-v">${aiText}</div></div>
+            <div class="chip"><div class="chip-k">DIV PVP</div><div class="chip-v">${pvpText}</div></div>
+            <div class="chip"><div class="chip-k">SUSUNAN</div><div class="chip-v">${sqText}</div></div>
+            <div class="chip"><div class="chip-k">SULTAN</div><div class="chip-v">${sultanText}</div></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  applyTheme(BLUE_GAMING_THEME);
+
+  let peer = null;
+  function startHostPeer() {
+    if (peer && !peer.destroyed) return;
+    peer = new Peer(ROOM_ID);
+
+    peer.on('connection', (conn) => {
+      conn.on('data', (payload) => renderPayload(payload));
+    });
+
+    peer.on('disconnected', () => {
+      setTimeout(() => {
+        if (peer && !peer.destroyed) peer.reconnect();
+      }, 2000);
+    });
+
+    peer.on('error', () => {
+      peer.destroy();
+      peer = null;
+      setTimeout(startHostPeer, 2500);
+    });
+  }
+
+  startHostPeer();
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'sq_review_last' && e.newValue) {
+      renderPayload(JSON.parse(e.newValue));
+    }
+  });
+</script>
+</body>
+</html>

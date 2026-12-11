@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Blue Gaming Promo Ticker - eFootball</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,700;1,700&family=Orbitron:wght@700;900&family=Rajdhani:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: transparent;
+    overflow: hidden;
+    padding: 12px 18px;
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ticker-stage {
+    position: relative;
+    width: 100%;
+    max-width: 780px;
+  }
+
+  .ticker-shell {
+    position: relative;
+    width: 100%;
+    padding: 3px;
+    border-radius: 16px;
+    background: linear-gradient(90deg, #00f2fe, #0051ff, #38bdf8, #ffffff, #00f2fe, #0051ff);
+    background-size: 300% 300%;
+    animation: borderShift 2.8s linear infinite, shellBob 3.2s ease-in-out infinite, popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 0 26px rgba(0, 242, 254, 0.75), 0 0 46px rgba(0, 81, 255, 0.45);
+  }
+
+  @keyframes borderShift {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+
+  @keyframes shellBob {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3px); }
+  }
+
+  @keyframes popIn {
+    0% { opacity: 0; transform: scale(0.92); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  .ticker-panel {
+    position: relative;
+    width: 100%;
+    background: radial-gradient(circle at top left, rgba(16, 48, 118, 0.97), rgba(4, 10, 26, 0.99) 85%);
+    border-radius: 13px;
+    padding: 10px 14px;
+    color: #ffffff;
+    overflow: hidden;
+  }
+
+  .cyber-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0, 242, 254, 0.09) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 242, 254, 0.09) 1px, transparent 1px);
+    background-size: 14px 14px;
+    animation: gridDrift 6s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes gridDrift {
+    0% { background-position: 0 0; }
+    100% { background-position: 28px 28px; }
+  }
+
+  .scan-line {
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 242, 254, 0.25), transparent);
+    transform: skewX(-24deg);
+    animation: sweepGlow 3.2s infinite ease-in-out;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  @keyframes sweepGlow {
+    0% { left: -120%; }
+    45% { left: 160%; }
+    100% { left: 160%; }
+  }
+
+  .top-row {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .live-pill {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: rgba(0, 242, 254, 0.18);
+    border: 1px solid #00f2fe;
+    color: #00f2fe;
+    text-shadow: 0 0 8px rgba(0, 242, 254, 0.8);
+    white-space: nowrap;
+    animation: pillPulse 1.4s infinite alternate ease-in-out;
+  }
+
+  @keyframes pillPulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.05); }
+  }
+
+  .spotlight-box {
+    flex: 1;
+    min-width: 0;
+    background: rgba(2, 9, 24, 0.85);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 8px;
+    padding: 4px 12px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .spotlight-text {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: 0.8px;
+    color: #ffffff;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-shadow: 0 0 12px rgba(0, 242, 254, 0.75);
+    animation: slideSwap 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes slideSwap {
+    0% { opacity: 0; transform: translateY(10px) scale(0.95); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .marquee-track-wrap {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    overflow: hidden;
+    background: rgba(2, 8, 22, 0.88);
+    border: 1px solid rgba(0, 242, 254, 0.35);
+    border-radius: 9px;
+    padding: 6px 0;
+  }
+
+  .marquee-stream {
+    display: inline-flex;
+    align-items: center;
+    gap: 22px;
+    white-space: nowrap;
+    will-change: transform;
+    animation: scrollLeft var(--speed, 16s) linear infinite;
+  }
+
+  .marquee-stream.paused {
+    animation-play-state: paused;
+  }
+
+  @keyframes scrollLeft {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .m-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    color: #e0f2fe;
+    text-transform: uppercase;
+  }
+
+  .m-chip.vvip {
+    color: #fde047;
+    text-shadow: 0 0 10px rgba(250, 204, 21, 0.65);
+  }
+
+  .m-chip.hm {
+    color: #67e8f9;
+    text-shadow: 0 0 10px rgba(103, 232, 249, 0.65);
+  }
+
+  .m-chip.promo {
+    color: #93c5fd;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #00f2fe;
+    box-shadow: 0 0 8px #00f2fe;
+    display: inline-block;
+  }
+</style>
+</head>
+<body>
+
+<div class="ticker-stage" id="tickerStage"></div>
+
+<script>
+  const TICKER_ROOM_ID = 'safuan-efootball-promo-ticker-2026';
+  let lastTs = 0;
+  let spotTimer = null;
+  let spotIndex = 0;
+
+  const DEFAULT_DATA = {
+    type: 'TICKER_EVENT',
+    visible: true,
+    speedSec: 16,
+    items: [
+      { text: 'REVIEW FREE', kind: 'free' },
+      { text: 'POTONG QUE HEART ME (1COIN)', kind: 'hm' },
+      { text: 'VVIP RM 1 POTONG QUE SEMUA', kind: 'vvip' },
+      { text: 'FRIENDLY RM 2 - 6MINIT', kind: 'promo' },
+      { text: 'RM5 - 7 MINIT BO3', kind: 'promo' },
+      { text: 'SUSUN RACIKAN RM10 2 GAMEPLAY', kind: 'vvip' }
+    ]
+  };
+
+  function esc(str) {
+    const d = document.createElement('div');
+    d.textContent = str || '';
+    return d.innerHTML;
+  }
+
+  function renderTicker(payload) {
+    if (!payload || payload.type !== 'TICKER_EVENT') return;
+    if (payload.ts && payload.ts === lastTs) return;
+    if (payload.ts) lastTs = payload.ts;
+
+    const stage = document.getElementById('tickerStage');
+    if (spotTimer) {
+      clearInterval(spotTimer);
+      spotTimer = null;
+    }
+
+    if (payload.visible === false) {
+      stage.innerHTML = '';
+      return;
+    }
+
+    const items = (Array.isArray(payload.items) && payload.items.length > 0)
+      ? payload.items
+      : DEFAULT_DATA.items;
+
+    const speed = Number(payload.speedSec) || 16;
+
+    const oneSetHtml = items.map(it => {
+      const cls = ['free', 'hm', 'vvip', 'promo'].includes(it.kind) ? it.kind : 'free';
+      return `<span class="m-chip ${cls}"><span class="dot"></span>${esc(it.text)}</span>`;
+    }).join('');
+
+    stage.innerHTML = `
+      <div class="ticker-shell">
+        <div class="ticker-panel">
+          <div class="cyber-grid"></div>
+          <div class="scan-line"></div>
+          <div class="top-row">
+            <span class="live-pill">INFO LIVE</span>
+            <div class="spotlight-box">
+              <div class="spotlight-text" id="spotText">${esc(items[0].text)}</div>
+            </div>
+          </div>
+          <div class="marquee-track-wrap">
+            <div class="marquee-stream" style="--speed: ${speed}s;">
+              ${oneSetHtml}
+              ${oneSetHtml}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    spotIndex = 0;
+    spotTimer = setInterval(() => {
+      spotIndex = (spotIndex + 1) % items.length;
+      const el = document.getElementById('spotText');
+      if (el) {
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.textContent = items[spotIndex].text;
+        el.style.animation = 'slideSwap 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+      }
+    }, 2600);
+  }
+
+  // Papar terus secara lalai supaya bila masuk scene terus nampak bergerak
+  renderTicker({ ...DEFAULT_DATA, ts: 1 });
+
+  let peer = null;
+  function initPeer() {
+    if (peer && !peer.destroyed) return;
+    peer = new Peer(TICKER_ROOM_ID);
+
+    peer.on('connection', (conn) => {
+      conn.on('data', (data) => renderTicker(data));
+    });
+
+    peer.on('disconnected', () => {
+      setTimeout(() => {
+        if (peer && !peer.destroyed) peer.reconnect();
+      }, 2000);
+    });
+
+    peer.on('error', () => {
+      peer.destroy();
+      peer = null;
+      setTimeout(initPeer, 2500);
+    });
+  }
+
+  initPeer();
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'ticker_last_event' && e.newValue) {
+      renderTicker(JSON.parse(e.newValue));
+    }
+  });
+</script>
+</body>
+</html>

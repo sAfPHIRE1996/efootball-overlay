@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Overlay Friendly + WDL - Ultra Blue Gaming</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,700;1,700&family=Orbitron:wght@700;900&family=Rajdhani:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: transparent;
+    overflow: hidden;
+    padding: 22px;
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  /* Bekas Utama Gabungan (Friendly Match + WDL) */
+  .main-wrapper {
+    position: relative;
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 18px;
+    background: linear-gradient(90deg, #00f2fe, #0051ff, #ffffff, #00f2fe, #0051ff);
+    background-size: 300% 300%;
+    animation: borderFlow 3.5s linear infinite, boxFloat 4.2s ease-in-out infinite;
+    box-shadow: 0 0 30px rgba(0, 168, 255, 0.72);
+  }
+
+  @keyframes borderFlow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+
+  @keyframes boxFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-4px); }
+  }
+
+  .main-panel {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 28px;
+    background: radial-gradient(circle at top left, rgba(16, 44, 104, 0.97), rgba(5, 11, 28, 0.98) 78%);
+    border-radius: 15px;
+    padding: 16px 26px;
+    color: #ffffff;
+    overflow: hidden;
+  }
+
+  /* Grid Cyber Bergerak */
+  .cyber-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0, 242, 254, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 242, 254, 0.08) 1px, transparent 1px);
+    background-size: 16px 16px;
+    animation: gridScroll 8s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes gridScroll {
+    0% { background-position: 0 0; }
+    100% { background-position: 32px 32px; }
+  }
+
+  /* Cahaya Menyapu Keseluruhan Panel */
+  .main-panel::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 242, 254, 0.2), transparent);
+    transform: skewX(-25deg);
+    animation: lightSweep 4s infinite ease-in-out;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  @keyframes lightSweep {
+    0% { left: -120%; }
+    45% { left: 160%; }
+    100% { left: 160%; }
+  }
+
+  /* BAHAGIAN KIRI: FRIENDLY MATCH */
+  .friendly-section {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 26px;
+    border-right: 2px solid rgba(0, 242, 254, 0.35);
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .live-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #00f2fe;
+    box-shadow: 0 0 12px #00f2fe;
+    animation: pulseDot 1.2s infinite alternate;
+  }
+
+  @keyframes pulseDot {
+    from { transform: scale(0.82); opacity: 0.7; }
+    to { transform: scale(1.25); opacity: 1; }
+  }
+
+  .friendly-title {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: 1.5px;
+    color: #ffffff;
+    text-shadow: 0 0 14px rgba(0, 242, 254, 0.85);
+    animation: titleGlow 2.4s ease-in-out infinite alternate;
+  }
+
+  @keyframes titleGlow {
+    0% { text-shadow: 0 0 10px rgba(0, 242, 254, 0.6); }
+    100% { text-shadow: 0 0 22px rgba(0, 242, 254, 1), 0 0 32px #0077ff; }
+  }
+
+  .packages-row {
+    display: flex;
+    gap: 12px;
+  }
+
+  .pkg-card {
+    background: rgba(4, 12, 32, 0.78);
+    border: 1px solid rgba(0, 210, 255, 0.45);
+    border-left: 4px solid #00f2fe;
+    border-radius: 9px;
+    padding: 7px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: pkgFloat 3s ease-in-out infinite;
+  }
+
+  .pkg-card:nth-child(2) {
+    border-left-color: #ffd700;
+    animation-delay: 1.5s;
+  }
+
+  @keyframes pkgFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3px); }
+  }
+
+  .pkg-price {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 19px;
+    font-weight: 900;
+    color: #00f2fe;
+    text-shadow: 0 0 10px rgba(0, 242, 254, 0.65);
+  }
+
+  .pkg-card:nth-child(2) .pkg-price {
+    color: #ffd700;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.65);
+  }
+
+  .pkg-desc {
+    font-size: 17px;
+    font-weight: 800;
+    color: #e2e8f0;
+    letter-spacing: 0.4px;
+  }
+
+  /* BAHAGIAN KANAN: WIN RATE + WIN DRAW LOSE */
+  .wdl-section {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+
+  .wr-box {
+    padding-right: 20px;
+    border-right: 2px solid rgba(0, 242, 254, 0.35);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .wr-label {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    color: #7ed6df;
+  }
+
+  .wr-value {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: #00f2fe;
+    line-height: 1.1;
+    animation: wrPulse 2.2s ease-in-out infinite alternate;
+  }
+
+  @keyframes wrPulse {
+    0% { transform: scale(1); text-shadow: 0 0 8px rgba(0, 242, 254, 0.6); }
+    100% { transform: scale(1.07); text-shadow: 0 0 20px rgba(0, 242, 254, 1), 0 0 30px #0077ff; }
+  }
+
+  .stats-group {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(0, 15, 40, 0.72);
+    border: 1px solid rgba(0, 210, 255, 0.28);
+    padding: 8px 14px;
+    border-radius: 10px;
+  }
+
+  .stat-label {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+  }
+
+  .stat-num {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 36px;
+    font-weight: 900;
+    line-height: 1;
+    display: inline-block;
+    transform-style: preserve-3d;
+  }
+
+  .win-text { color: #2ecc71; }
+  .win-num {
+    color: #2ecc71;
+    animation: idleWin 2s ease-in-out infinite alternate;
+  }
+
+  @keyframes idleWin {
+    0% { transform: translateY(0px) scale(1); text-shadow: 0 0 10px rgba(46, 204, 113, 0.6); }
+    100% { transform: translateY(-3px) scale(1.08); text-shadow: 0 0 22px rgba(46, 204, 113, 1), 0 0 32px #2ecc71; }
+  }
+
+  .draw-item {
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 14px;
+  }
+  .draw-text { color: #dff9fb; font-size: 11px; }
+  .draw-num {
+    color: #ffffff;
+    font-size: 28px;
+    animation: idleDraw 2.4s ease-in-out infinite alternate;
+  }
+
+  @keyframes idleDraw {
+    0% { transform: scale(1); text-shadow: 0 0 8px rgba(255, 255, 255, 0.5); }
+    100% { transform: scale(1.07); text-shadow: 0 0 18px rgba(255, 255, 255, 0.95); }
+  }
+
+  .lose-text { color: #ff4757; }
+  .lose-num {
+    color: #ff4757;
+    animation: idleLose 2.1s ease-in-out infinite alternate;
+  }
+
+  @keyframes idleLose {
+    0% { transform: translateY(0px) scale(1); text-shadow: 0 0 10px rgba(255, 71, 87, 0.6); }
+    100% { transform: translateY(-3px) scale(1.08); text-shadow: 0 0 22px rgba(255, 71, 87, 1), 0 0 32px #ff4757; }
+  }
+
+  /* Animasi 3D Flip + Shockwave Bila Skor Bertambah */
+  .score-hit {
+    animation: hitFlip 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+  }
+
+  @keyframes hitFlip {
+    0%   { transform: scale(1) rotateX(0deg); filter: brightness(1); }
+    40%  { transform: scale(1.55) rotateX(180deg); filter: brightness(2.2); }
+    75%  { transform: scale(0.9) rotateX(360deg); filter: brightness(1.5); }
+    100% { transform: scale(1) rotateX(360deg); filter: brightness(1); }
+  }
+
+  .box-flash {
+    animation: boxShockwave 0.5s ease-out;
+  }
+
+  @keyframes boxShockwave {
+    0% { box-shadow: 0 0 0 0 rgba(0, 242, 254, 0.9); border-color: #ffffff; }
+    100% { box-shadow: 0 0 0 16px rgba(0, 242, 254, 0); }
+  }
+
+  /* Titik Status Sambungan */
+  .status-dot {
+    position: absolute;
+    bottom: 6px;
+    right: 9px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #ff4757;
+    z-index: 5;
+  }
+  .status-dot.connected {
+    background-color: #2ecc71;
+    box-shadow: 0 0 8px #2ecc71;
+  }
+</style>
+</head>
+<body>
+
+  <div class="main-wrapper">
+    <div class="main-panel">
+      <div class="cyber-grid"></div>
+
+      <!-- KIRI: FRIENDLY MATCH -->
+      <div class="friendly-section">
+        <div class="title-row">
+          <span class="live-dot"></span>
+          <span class="friendly-title">FRIENDLY MATCH</span>
+        </div>
+
+        <div class="packages-row">
+          <div class="pkg-card">
+            <span class="pkg-price">RM2</span>
+            <span class="pkg-desc">- 6 MINIT</span>
+          </div>
+
+          <div class="pkg-card">
+            <span class="pkg-price">RM5</span>
+            <span class="pkg-desc">- 7 MINIT (BO3)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- KANAN: WIN RATE + WIN DRAW LOSE -->
+      <div class="wdl-section">
+        <div class="wr-box" id="wrBox">
+          <span class="wr-label">WIN RATE</span>
+          <span class="wr-value" id="wrDisplay">0%</span>
+        </div>
+
+        <div class="stats-group">
+          <div class="stat-item" id="winBox">
+            <span class="stat-label win-text">WIN</span>
+            <span class="stat-num win-num" id="winDisplay">0</span>
+          </div>
+
+          <div class="stat-item draw-item" id="drawBox">
+            <span class="stat-label draw-text">DRAW</span>
+            <span class="stat-num draw-num" id="drawDisplay">0</span>
+          </div>
+
+          <div class="stat-item" id="loseBox">
+            <span class="stat-num lose-num" id="loseDisplay">0</span>
+            <span class="stat-label lose-text">LOSE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-dot" id="statusDot" title="Status Sambungan Control"></div>
+    </div>
+  </div>
+
+<script>
+  const ROOM_ID = 'safuan-gaming-wdl-overlay-2026';
+
+  let state = JSON.parse(localStorage.getItem('wdl_state')) || {
+    win: 0,
+    draw: 0,
+    lose: 0,
+    showWR: true
+  };
+
+  function updateUI(animateKey = null) {
+    const winEl = document.getElementById('winDisplay');
+    const drawEl = document.getElementById('drawDisplay');
+    const loseEl = document.getElementById('loseDisplay');
+    const wrEl = document.getElementById('wrDisplay');
+    const wrBox = document.getElementById('wrBox');
+
+    winEl.textContent = state.win;
+    drawEl.textContent = state.draw;
+    loseEl.textContent = state.lose;
+
+    const total = state.win + state.draw + state.lose;
+    const wr = total > 0 ? Math.round((state.win / total) * 100) : 0;
+    wrEl.textContent = wr + '%';
+
+    wrBox.style.display = state.showWR ? 'flex' : 'none';
+
+    if (animateKey) {
+      const targetNum = document.getElementById(animateKey + 'Display');
+      const targetBox = document.getElementById(animateKey + 'Box');
+
+      if (targetNum && targetBox) {
+        targetNum.classList.remove('score-hit');
+        targetBox.classList.remove('box-flash');
+        void targetNum.offsetWidth;
+        targetNum.classList.add('score-hit');
+        targetBox.classList.add('box-flash');
+
+        setTimeout(() => {
+          targetNum.classList.remove('score-hit');
+          targetBox.classList.remove('box-flash');
+        }, 560);
+      }
+    }
+
+    localStorage.setItem('wdl_state', JSON.stringify(state));
+  }
+
+  updateUI();
+
+  const peer = new Peer(ROOM_ID);
+
+  peer.on('connection', (conn) => {
+    document.getElementById('statusDot').classList.add('connected');
+
+    conn.on('data', (data) => {
+      if (data.type === 'SYNC') {
+        const changed = data.changed || null;
+        state = data.state;
+        updateUI(changed);
+      }
+    });
+
+    conn.on('close', () => {
+      document.getElementById('statusDot').classList.remove('connected');
+    });
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'wdl_state' && e.newValue) {
+      state = JSON.parse(e.newValue);
+      updateUI();
+    }
+  });
+</script>
+</body>
+</html>

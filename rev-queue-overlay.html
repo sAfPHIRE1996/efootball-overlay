@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Queue Review SQ - Blue Gaming</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,700;1,700&family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: transparent;
+    overflow: hidden;
+    padding: 20px;
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .q-stage {
+    position: relative;
+    display: inline-flex;
+    width: 430px;
+    max-width: 100%;
+  }
+
+  .q-shell {
+    position: relative;
+    width: 100%;
+    padding: 3px;
+    border-radius: 16px;
+    background: linear-gradient(120deg, #00f2fe, #0051ff, #ffffff, #00f2fe, #0051ff);
+    background-size: 300% 300%;
+    animation: borderFlow 3.4s linear infinite, cardFloat 4s ease-in-out infinite, popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 0 26px rgba(0, 168, 255, 0.72);
+  }
+
+  @keyframes borderFlow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+
+  @keyframes cardFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3px); }
+  }
+
+  @keyframes popIn {
+    0% { opacity: 0; transform: scale(0.86) translateY(12px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .q-panel {
+    position: relative;
+    width: 100%;
+    background: radial-gradient(circle at top left, rgba(16, 44, 104, 0.97), rgba(5, 11, 28, 0.98) 82%);
+    border-radius: 13px;
+    padding: 13px 16px 15px;
+    color: #ffffff;
+    overflow: hidden;
+  }
+
+  .cyber-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0, 242, 254, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 242, 254, 0.08) 1px, transparent 1px);
+    background-size: 14px 14px;
+    animation: gridScroll 8s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes gridScroll {
+    0% { background-position: 0 0; }
+    100% { background-position: 28px 28px; }
+  }
+
+  .q-panel::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 242, 254, 0.18), transparent);
+    transform: skewX(-25deg);
+    animation: lightSweep 4.2s infinite ease-in-out;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  @keyframes lightSweep {
+    0% { left: -120%; }
+    45% { left: 160%; }
+    100% { left: 160%; }
+  }
+
+  .q-header {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 7px;
+    border-bottom: 1.5px solid rgba(0, 242, 254, 0.3);
+  }
+
+  .q-title {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: 1.4px;
+    color: #00f2fe;
+  }
+
+  .q-count {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(0, 242, 254, 0.16);
+    border: 1px solid rgba(0, 242, 254, 0.45);
+    color: #ffffff;
+  }
+
+  .legend-bar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 10px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+  }
+
+  .leg-item {
+    flex: 1;
+    text-align: center;
+    padding: 3px 4px;
+    border-radius: 6px;
+    background: rgba(4, 12, 30, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .leg-vvip { color: #fde047; border-color: rgba(250, 204, 21, 0.45); }
+  .leg-hm { color: #f472b6; border-color: rgba(244, 114, 182, 0.45); }
+  .leg-free { color: #7dd3fc; border-color: rgba(125, 211, 252, 0.35); }
+
+  .q-list {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .q-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 11px;
+    border-radius: 10px;
+    background: rgba(4, 13, 34, 0.8);
+    border: 1px solid rgba(0, 210, 255, 0.25);
+    animation: itemSlide 0.25s ease-out;
+  }
+
+  @keyframes itemSlide {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .q-item.is-first {
+    background: rgba(0, 168, 255, 0.22);
+    border-color: #00f2fe;
+    box-shadow: 0 0 14px rgba(0, 242, 254, 0.35);
+  }
+
+  .q-item.tier-vvip {
+    border-left: 4px solid #facc15;
+  }
+
+  .q-item.tier-hm {
+    border-left: 4px solid #f472b6;
+  }
+
+  .q-item.tier-free {
+    border-left: 4px solid #38bdf8;
+  }
+
+  .q-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .q-num {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    font-weight: 900;
+    color: #00f2fe;
+    min-width: 28px;
+  }
+
+  .q-name {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: #ffffff;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .q-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .tier-pill {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 3px 7px;
+    border-radius: 6px;
+    letter-spacing: 0.6px;
+  }
+
+  .pill-vvip {
+    background: rgba(250, 204, 21, 0.2);
+    color: #fde047;
+    border: 1px solid #facc15;
+  }
+
+  .pill-hm {
+    background: rgba(244, 114, 182, 0.2);
+    color: #f9a8d4;
+    border: 1px solid #f472b6;
+  }
+
+  .pill-free {
+    background: rgba(56, 189, 248, 0.16);
+    color: #bae6fd;
+    border: 1px solid rgba(56, 189, 248, 0.5);
+  }
+
+  .now-pill {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    font-weight: 900;
+    padding: 3px 6px;
+    border-radius: 5px;
+    background: #2ecc71;
+    color: #05180c;
+  }
+
+  .empty-msg {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 14px 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #93c5fd;
+    letter-spacing: 0.6px;
+  }
+
+  .more-note {
+    position: relative;
+    z-index: 2;
+    margin-top: 8px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #94a3b8;
+  }
+</style>
+</head>
+<body>
+
+<div class="q-stage" id="qStage"></div>
+
+<script>
+  const REV_Q_ROOM_ID = 'safuan-efootball-rev-queue-2026';
+  let lastTs = 0;
+
+  function esc(str) {
+    const d = document.createElement('div');
+    d.textContent = str || '';
+    return d.innerHTML;
+  }
+
+  function renderQueue(payload) {
+    if (!payload || payload.type !== 'REV_Q_EVENT') return;
+    if (payload.ts && payload.ts === lastTs) return;
+    if (payload.ts) lastTs = payload.ts;
+
+    const stage = document.getElementById('qStage');
+    if (payload.visible === false) {
+      stage.innerHTML = '';
+      return;
+    }
+
+    const list = Array.isArray(payload.queue) ? payload.queue : [];
+    const maxShow = 8;
+    const shown = list.slice(0, maxShow);
+    const extra = list.length - shown.length;
+
+    let bodyHtml = '';
+    if (shown.length === 0) {
+      bodyHtml = `<div class="empty-msg">QUEUE KOSONG • DROP NAMA UNTUK REVIEW SQ</div>`;
+    } else {
+      bodyHtml = `<div class="q-list">` + shown.map((item, idx) => {
+        let tierClass = 'tier-free';
+        let pillClass = 'pill-free';
+        let pillText = 'FREE';
+
+        if (item.tier === 'VVIP') {
+          tierClass = 'tier-vvip';
+          pillClass = 'pill-vvip';
+          pillText = 'VVIP RM1';
+        } else if (item.tier === 'HM') {
+          tierClass = 'tier-hm';
+          pillClass = 'pill-hm';
+          pillText = 'HEART ME';
+        }
+
+        const isFirst = idx === 0;
+        return `
+          <div class="q-item ${tierClass} ${isFirst ? 'is-first' : ''}">
+            <div class="q-left">
+              <span class="q-num">#${idx + 1}</span>
+              <span class="q-name">${esc(item.name)}</span>
+            </div>
+            <div class="q-right">
+              ${isFirst ? '<span class="now-pill">NOW</span>' : ''}
+              <span class="tier-pill ${pillClass}">${pillText}</span>
+            </div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+
+      if (extra > 0) {
+        bodyHtml += `<div class="more-note">+${extra} lagi dalam giliran...</div>`;
+      }
+    }
+
+    stage.innerHTML = `
+      <div class="q-shell">
+        <div class="q-panel">
+          <div class="cyber-grid"></div>
+          <div class="q-header">
+            <span class="q-title">QUEUE REVIEW SQ</span>
+            <span class="q-count">${list.length} DALAM BARISAN</span>
+          </div>
+          <div class="legend-bar">
+            <div class="leg-item leg-vvip">1. VVIP RM1 (POTONG SEMUA)</div>
+            <div class="leg-item leg-hm">2. HEART ME (POTONG FREE)</div>
+            <div class="leg-item leg-free">3. FREE</div>
+          </div>
+          ${bodyHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  let peer = null;
+  function initPeer() {
+    if (peer && !peer.destroyed) return;
+    peer = new Peer(REV_Q_ROOM_ID);
+
+    peer.on('connection', (conn) => {
+      conn.on('data', (data) => renderQueue(data));
+    });
+
+    peer.on('disconnected', () => {
+      setTimeout(() => {
+        if (peer && !peer.destroyed) peer.reconnect();
+      }, 2000);
+    });
+
+    peer.on('error', () => {
+      peer.destroy();
+      peer = null;
+      setTimeout(initPeer, 2500);
+    });
+  }
+
+  initPeer();
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'rev_q_last_event' && e.newValue) {
+      renderQueue(JSON.parse(e.newValue));
+    }
+  });
+</script>
+</body>
+</html>

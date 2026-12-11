@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Control Review SQ eFootball</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Rajdhani', sans-serif; }
+  body { background: #070b17; color: #ffffff; padding: 20px; display: flex; justify-content: center; min-height: 100vh; }
+  .panel { width: 100%; max-width: 560px; background: linear-gradient(150deg, #0e172a, #162447); border: 2px solid #38bdf8; border-radius: 16px; padding: 20px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55); align-self: flex-start; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid rgba(56, 189, 248, 0.3); }
+  .top-bar h1 { font-family: 'Chakra Petch', sans-serif; font-size: 21px; color: #38bdf8; letter-spacing: 1px; }
+  .status { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #f87171; }
+  .status.ok { background: rgba(34, 197, 94, 0.2); color: #4ade80; border-color: #4ade80; }
+  .section { background: rgba(7, 12, 24, 0.65); border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .sec-label { font-family: 'Chakra Petch', sans-serif; font-size: 14px; font-weight: 700; color: #93c5fd; letter-spacing: 1px; margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .sec-label span { color: #facc15; font-family: 'Orbitron', sans-serif; font-size: 12px; }
+  .div-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  button { border: none; border-radius: 8px; cursor: pointer; font-weight: 800; transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease; }
+  button:active { transform: scale(0.94); }
+  .div-btn { padding: 9px 4px; font-family: 'Orbitron', sans-serif; font-size: 14px; background: #1e293b; color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+  .div-btn:hover { border-color: #38bdf8; color: #ffffff; }
+  .div-btn.active { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #061021; border-color: #bae6fd; box-shadow: 0 0 12px rgba(56, 189, 248, 0.65); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sq-btn { padding: 11px; font-family: 'Orbitron', sans-serif; font-size: 16px; background: #1e293b; color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+  .sq-btn.good.active { background: linear-gradient(135deg, #16a34a, #4ade80); color: #051b0d; border-color: #bbf7d0; box-shadow: 0 0 14px rgba(74, 222, 128, 0.6); }
+  .sq-btn.bad.active { background: linear-gradient(135deg, #dc2626, #f87171); color: #ffffff; border-color: #fecaca; box-shadow: 0 0 14px rgba(248, 113, 113, 0.6); }
+  .sultan-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }
+  .sultan-btn { padding: 10px 4px; font-family: 'Orbitron', sans-serif; font-size: 13px; background: #1e293b; color: #e2e8f0; border: 1px solid rgba(250, 204, 21, 0.25); }
+  .sultan-btn.active { background: linear-gradient(135deg, #eab308, #fde047); color: #1c1400; border-color: #fef08a; box-shadow: 0 0 14px rgba(250, 204, 21, 0.65); }
+  .preview-box { background: rgba(4, 8, 18, 0.85); border: 1px dashed rgba(56, 189, 248, 0.45); border-radius: 10px; padding: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .preview-score { font-family: 'Orbitron', sans-serif; font-size: 26px; font-weight: 900; color: #38bdf8; }
+  .preview-grade { font-family: 'Chakra Petch', sans-serif; font-size: 18px; font-weight: 700; color: #facc15; }
+  .action-row { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+  .btn-result { padding: 14px; font-family: 'Orbitron', sans-serif; font-size: 16px; letter-spacing: 1px; background: linear-gradient(90deg, #06b6d4, #3b82f6, #8b5cf6); color: #ffffff; box-shadow: 0 0 18px rgba(59, 130, 246, 0.55); }
+  .btn-reset { padding: 14px; font-family: 'Chakra Petch', sans-serif; font-size: 15px; background: transparent; color: #f87171; border: 1px solid #f87171; }
+  .btn-reset:hover { background: #ef4444; color: #ffffff; }
+  .btn-reconnect { margin-top: 10px; width: 100%; padding: 9px; font-size: 13px; background: #38bdf8; color: #061021; }
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <div class="top-bar">
+    <h1>CONTROL REVIEW SQ</h1>
+    <span class="status" id="connStatus">MENCARI OVERLAY...</span>
+  </div>
+
+  <div class="section">
+    <div class="sec-label">
+      <span>DIVISION AI (10 NUB → 1 PADU)</span>
+      <span id="aiValLabel">DIV AI: -</span>
+    </div>
+    <div class="div-grid" id="aiGrid"></div>
+  </div>
+
+  <div class="section">
+    <div class="sec-label">
+      <span>DIVISION PVP (10 NUB → 1 PADU)</span>
+      <span id="pvpValLabel">DIV PVP: -</span>
+    </div>
+    <div class="div-grid" id="pvpGrid"></div>
+  </div>
+
+  <div class="section">
+    <div class="sec-label">
+      <span>SUSUNAN SQ</span>
+      <span id="sqValLabel">SUSUNAN: -</span>
+    </div>
+    <div class="two-col">
+      <button class="sq-btn good" id="btnGood" onclick="selectSQ('GOOD')">GOOD (PADU)</button>
+      <button class="sq-btn bad" id="btnBad" onclick="selectSQ('BAD')">BAD (TAK PADU)</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-label">
+      <span>SULTAN / KEKAYAAN SQ (0–5 STAR)</span>
+      <span id="sultanValLabel">SULTAN: -</span>
+    </div>
+    <div class="sultan-grid" id="sultanGrid"></div>
+  </div>
+
+  <div class="preview-box">
+    <div>
+      <div style="font-size:12px;color:#94a3b8;font-weight:700;">ANGGARAN MARKAH</div>
+      <div class="preview-score" id="previewScore">0 / 100</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:12px;color:#94a3b8;font-weight:700;">KEPUTUSAN</div>
+      <div class="preview-grade" id="previewGrade">-</div>
+    </div>
+  </div>
+
+  <div class="action-row">
+    <button class="btn-result" onclick="triggerResult()">★ KEPUTUSAN ★</button>
+    <button class="btn-reset" onclick="resetAll()">RESET</button>
+  </div>
+
+  <button class="btn-reconnect" id="reconBtn" onclick="connectOverlay()">SAMBUNG SEMULA KE OVERLAY</button>
+</div>
+
+<script>
+  const ROOM_ID = 'ef-sq-2026-rx9k';
+  let peer = null;
+  let conn = null;
+  let lastPayload = null;
+
+  const divOrder = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
+  let dataState = { divAI: null, divPVP: null, sq: null, sultan: null };
+
+  function calcScore() {
+    let score = 0;
+    if (dataState.divAI !== null) score += Math.round(((11 - dataState.divAI) / 10) * 20);
+    if (dataState.divPVP !== null) score += Math.round(((11 - dataState.divPVP) / 10) * 30);
+    if (dataState.sq === 'GOOD') score += 25;
+    else if (dataState.sq === 'BAD') score += 6;
+    if (dataState.sultan !== null) score += dataState.sultan * 5;
+    return Math.min(100, Math.max(0, score));
+  }
+
+  function getGradeInfo(score) {
+    if (score >= 82) return { grade: 'A', label: 'Cemerlang' };
+    if (score >= 66) return { grade: 'B', label: 'Kepujian' };
+    if (score >= 50) return { grade: 'C', label: 'Baik' };
+    if (score >= 35) return { grade: 'D', label: 'Memuaskan' };
+    if (score >= 20) return { grade: 'E', label: 'Pass' };
+    return { grade: 'F', label: 'FAIL' };
+  }
+
+  function sendEvent(stepType) {
+    const score = calcScore();
+    const gradeInfo = getGradeInfo(score);
+
+    const payload = {
+      type: 'SQ_EVENT',
+      ts: Date.now(),
+      step: stepType,
+      state: { ...dataState },
+      score: score,
+      grade: gradeInfo.grade,
+      gradeLabel: gradeInfo.label
+    };
+
+    lastPayload = payload;
+    localStorage.setItem('sq_review_last', JSON.stringify(payload));
+
+    if (conn && conn.open) {
+      conn.send(payload);
+    } else {
+      connectOverlay();
+    }
+  }
+
+  function buildDivButtons(containerId, fieldName, stepName) {
+    const grid = document.getElementById(containerId);
+    grid.innerHTML = '';
+    divOrder.forEach(num => {
+      const btn = document.createElement('button');
+      btn.className = 'div-btn';
+      btn.textContent = num;
+      btn.dataset.val = num;
+      btn.onclick = () => {
+        dataState[fieldName] = num;
+        refreshUI();
+        sendEvent(stepName);
+      };
+      grid.appendChild(btn);
+    });
+  }
+
+  function buildSultanButtons() {
+    const grid = document.getElementById('sultanGrid');
+    grid.innerHTML = '';
+    for (let i = 0; i <= 5; i++) {
+      const btn = document.createElement('button');
+      btn.className = 'sultan-btn';
+      btn.textContent = i === 0 ? '0 ★' : `${i} ★`;
+      btn.dataset.val = i;
+      btn.onclick = () => {
+        dataState.sultan = i;
+        refreshUI();
+        sendEvent('SULTAN');
+      };
+      grid.appendChild(btn);
+    }
+  }
+
+  function selectSQ(val) {
+    dataState.sq = val;
+    refreshUI();
+    sendEvent('SQ');
+  }
+
+  function triggerResult() {
+    refreshUI();
+    sendEvent('RESULT');
+  }
+
+  function resetAll() {
+    dataState = { divAI: null, divPVP: null, sq: null, sultan: null };
+    refreshUI();
+    sendEvent('RESET');
+  }
+
+  function refreshUI() {
+    document.querySelectorAll('#aiGrid .div-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.val) === dataState.divAI));
+    document.querySelectorAll('#pvpGrid .div-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.val) === dataState.divPVP));
+    document.getElementById('btnGood').classList.toggle('active', dataState.sq === 'GOOD');
+    document.getElementById('btnBad').classList.toggle('active', dataState.sq === 'BAD');
+    document.querySelectorAll('#sultanGrid .sultan-btn').forEach(b => b.classList.toggle('active', dataState.sultan !== null && Number(b.dataset.val) === dataState.sultan));
+
+    document.getElementById('aiValLabel').textContent = dataState.divAI ? `DIV AI ${dataState.divAI}` : 'DIV AI: -';
+    document.getElementById('pvpValLabel').textContent = dataState.divPVP ? `DIV PVP ${dataState.divPVP}` : 'DIV PVP: -';
+    document.getElementById('sqValLabel').textContent = dataState.sq ? `SUSUNAN: ${dataState.sq}` : 'SUSUNAN: -';
+    document.getElementById('sultanValLabel').textContent = dataState.sultan !== null ? `SULTAN ${dataState.sultan}/5` : 'SULTAN: -';
+
+    const score = calcScore();
+    const g = getGradeInfo(score);
+    document.getElementById('previewScore').textContent = `${score} / 100`;
+    document.getElementById('previewGrade').textContent = `${g.grade} (${g.label})`;
+  }
+
+  function initPeer() {
+    if (peer) peer.destroy();
+    peer = new Peer();
+
+    peer.on('open', () => {
+      connectOverlay();
+    });
+
+    peer.on('error', () => {
+      const st = document.getElementById('connStatus');
+      st.textContent = 'CUBA LAGI...';
+      st.classList.remove('ok');
+    });
+  }
+
+  function connectOverlay() {
+    if (!peer || peer.disconnected || peer.destroyed) {
+      initPeer();
+      return;
+    }
+
+    const st = document.getElementById('connStatus');
+    st.textContent = 'MENYAMBUNG...';
+    st.classList.remove('ok');
+
+    try {
+      conn = peer.connect(ROOM_ID, { reliable: true });
+      conn.on('open', () => {
+        st.textContent = 'BERSAMBUNG (LIVE)';
+        st.classList.add('ok');
+        if (lastPayload) conn.send(lastPayload);
+      });
+      conn.on('close', () => {
+        st.textContent = 'TERPUTUS';
+        st.classList.remove('ok');
+      });
+      conn.on('error', () => {
+        st.textContent = 'GAGAL SAMBUNG';
+        st.classList.remove('ok');
+      });
+    } catch (e) {
+      st.textContent = 'RALAT SAMBUNG';
+    }
+  }
+
+  buildDivButtons('aiGrid', 'divAI', 'AI');
+  buildDivButtons('pvpGrid', 'divPVP', 'PVP');
+  buildSultanButtons();
+  refreshUI();
+  initPeer();
+
+  setInterval(() => {
+    if (!conn || !conn.open) connectOverlay();
+  }, 2500);
+</script>
+</body>
+</html>

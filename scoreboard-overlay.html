@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Scoreboard Perlawanan - Victory Banner</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,700;1,700&family=Orbitron:wght@700;900&family=Rajdhani:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: transparent;
+    overflow: hidden;
+    padding: 24px;
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .board-stage {
+    position: relative;
+    display: inline-flex;
+    min-width: 540px;
+    max-width: 680px;
+  }
+
+  .board-shell {
+    position: relative;
+    width: 100%;
+    padding: 3px;
+    border-radius: 18px;
+    background: linear-gradient(90deg, #00f2fe, #0051ff, #ffffff, #00f2fe, #0051ff);
+    background-size: 300% 300%;
+    animation: borderFlow 3.2s linear infinite, boardFloat 4s ease-in-out infinite, popEnter 0.36s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 0 28px rgba(0, 168, 255, 0.75);
+  }
+
+  .board-shell.mode-win {
+    background: linear-gradient(90deg, #00f2fe, #2ecc71, #facc15, #00f2fe);
+    background-size: 300% 300%;
+    box-shadow: 0 0 34px rgba(46, 204, 113, 0.8);
+  }
+
+  .board-shell.mode-draw {
+    background: linear-gradient(90deg, #38bdf8, #818cf8, #e2e8f0, #38bdf8);
+    background-size: 300% 300%;
+    box-shadow: 0 0 28px rgba(129, 140, 248, 0.7);
+  }
+
+  .board-shell.mode-lose {
+    background: linear-gradient(90deg, #ff4757, #ff6b81, #00a8ff, #ff4757);
+    background-size: 300% 300%;
+    box-shadow: 0 0 30px rgba(255, 71, 87, 0.72);
+  }
+
+  @keyframes borderFlow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+
+  @keyframes boardFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3px); }
+  }
+
+  @keyframes popEnter {
+    0% { opacity: 0; transform: scale(0.84) translateY(14px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .board-panel {
+    position: relative;
+    width: 100%;
+    background: radial-gradient(circle at top left, rgba(16, 44, 104, 0.97), rgba(5, 11, 28, 0.98) 80%);
+    border-radius: 15px;
+    padding: 14px 22px 16px;
+    color: #ffffff;
+    overflow: hidden;
+  }
+
+  .cyber-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0, 242, 254, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 242, 254, 0.08) 1px, transparent 1px);
+    background-size: 16px 16px;
+    animation: gridScroll 8s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes gridScroll {
+    0% { background-position: 0 0; }
+    100% { background-position: 32px 32px; }
+  }
+
+  .board-panel::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 242, 254, 0.22), transparent);
+    transform: skewX(-25deg);
+    animation: lightSweep 3.8s infinite ease-in-out;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  @keyframes lightSweep {
+    0% { left: -120%; }
+    45% { left: 160%; }
+    100% { left: 160%; }
+  }
+
+  .top-meta {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1.5px solid rgba(0, 242, 254, 0.3);
+  }
+
+  .match-tag {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: 1.5px;
+    color: #7ed6df;
+  }
+
+  .status-pill {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    background: rgba(0, 242, 254, 0.16);
+    border: 1px solid #00f2fe;
+    color: #00f2fe;
+  }
+
+  .score-row {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .team-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: rgba(4, 13, 34, 0.75);
+    border: 1px solid rgba(0, 210, 255, 0.3);
+    border-radius: 10px;
+    padding: 8px 12px;
+  }
+
+  .team-box.right {
+    text-align: right;
+  }
+
+  .team-role {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    color: #82ccdd;
+  }
+
+  .team-name {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 21px;
+    font-weight: 700;
+    color: #ffffff;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .center-score {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(2, 8, 22, 0.9);
+    border: 1.5px solid rgba(0, 242, 254, 0.55);
+    border-radius: 12px;
+    padding: 6px 16px;
+  }
+
+  .goal-num {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 40px;
+    font-weight: 900;
+    line-height: 1;
+    color: #ffffff;
+    text-shadow: 0 0 14px rgba(0, 242, 254, 0.75);
+  }
+
+  .goal-pop {
+    animation: goalHit 0.48s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+    color: #00f2fe;
+  }
+
+  @keyframes goalHit {
+    0% { transform: scale(1); filter: brightness(1); }
+    45% { transform: scale(1.48); filter: brightness(2.1); }
+    100% { transform: scale(1); filter: brightness(1); }
+  }
+
+  .sep {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: #00f2fe;
+  }
+
+  /* Kad Khas Bila Full Time (WIN / DRAW / LOSE) */
+  .banner-box {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 4px 2px;
+  }
+
+  .banner-headline {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    line-height: 1.05;
+    animation: hypePulse 1.4s infinite alternate ease-in-out;
+  }
+
+  @keyframes hypePulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.05); }
+  }
+
+  .banner-sub {
+    margin-top: 5px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    color: #ffffff;
+    text-transform: uppercase;
+  }
+
+  .banner-score-pill {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 30px;
+    font-weight: 900;
+    padding: 8px 16px;
+    border-radius: 12px;
+    background: rgba(2, 8, 22, 0.88);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+    white-space: nowrap;
+  }
+
+  .win-accent {
+    color: #2ecc71;
+    text-shadow: 0 0 16px rgba(46, 204, 113, 0.85);
+  }
+
+  .draw-accent {
+    color: #38bdf8;
+    text-shadow: 0 0 16px rgba(56, 189, 248, 0.85);
+  }
+
+  .lose-accent {
+    color: #ff6b81;
+    text-shadow: 0 0 16px rgba(255, 71, 87, 0.85);
+  }
+</style>
+</head>
+<body>
+
+<div class="board-stage" id="boardStage"></div>
+
+<script>
+  const SCOREBOARD_ROOM_ID = 'safuan-efootball-scoreboard-2026';
+  let lastTs = 0;
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str || '';
+    return div.innerHTML;
+  }
+
+  function renderBoard(payload) {
+    if (!payload || payload.type !== 'SB_EVENT') return;
+    if (payload.ts && payload.ts === lastTs) return;
+    if (payload.ts) lastTs = payload.ts;
+
+    const stage = document.getElementById('boardStage');
+
+    if (payload.action === 'HIDE') {
+      stage.innerHTML = '';
+      return;
+    }
+
+    const hostName = ((payload.hostName || 'HOST').trim() || 'HOST').toUpperCase();
+    const oppName = ((payload.oppName || 'CHALLENGER').trim() || 'CHALLENGER').toUpperCase();
+    const g1 = Number(payload.g1) || 0;
+    const g2 = Number(payload.g2) || 0;
+    const isFullTime = Boolean(payload.isFullTime);
+    const changedSide = payload.changedSide || null;
+
+    if (isFullTime) {
+      let shellMode = 'mode-draw';
+      let tagText = 'FULL TIME';
+      let headline = `${escapeHtml(hostName)} vs ${escapeHtml(oppName)}`;
+      let accentClass = 'draw-accent';
+      let subLine = 'NO SEPARATION • NEXT WHO DARE CHALLENGE ME?';
+
+      if (g1 > g2) {
+        shellMode = 'mode-win';
+        tagText = 'VICTORY';
+        headline = `${escapeHtml(hostName)} WIN`;
+        accentClass = 'win-accent';
+        subLine = 'NEXT WHO DARE CHALLENGE ME?';
+      } else if (g2 > g1) {
+        shellMode = 'mode-lose';
+        tagText = 'DEFEAT';
+        headline = `${escapeHtml(oppName)} WIN`;
+        accentClass = 'lose-accent';
+        subLine = 'GG WP • NEXT WHO DARE CHALLENGE ME?';
+      } else {
+        shellMode = 'mode-draw';
+        tagText = 'DRAW';
+        headline = 'MATCH DRAW';
+        accentClass = 'draw-accent';
+        subLine = 'NEXT WHO DARE CHALLENGE ME?';
+      }
+
+      stage.innerHTML = `
+        <div class="board-shell ${shellMode}">
+          <div class="board-panel">
+            <div class="cyber-grid"></div>
+            <div class="top-meta">
+              <span class="match-tag">${tagText} • ${escapeHtml(hostName)} vs ${escapeHtml(oppName)}</span>
+              <span class="status-pill">FULL TIME</span>
+            </div>
+            <div class="banner-box">
+              <div>
+                <div class="banner-headline ${accentClass}">${headline}</div>
+                <div class="banner-sub">${subLine}</div>
+              </div>
+              <div class="banner-score-pill">${g1} - ${g2}</div>
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    stage.innerHTML = `
+      <div class="board-shell">
+        <div class="board-panel">
+          <div class="cyber-grid"></div>
+          <div class="top-meta">
+            <span class="match-tag">MATCH SCOREBOARD</span>
+            <span class="status-pill">LIVE SCORE</span>
+          </div>
+          <div class="score-row">
+            <div class="team-box">
+              <span class="team-role">STREAMER</span>
+              <span class="team-name">${escapeHtml(hostName)}</span>
+            </div>
+
+            <div class="center-score">
+              <span class="goal-num ${changedSide === 'left' ? 'goal-pop' : ''}">${g1}</span>
+              <span class="sep">-</span>
+              <span class="goal-num ${changedSide === 'right' ? 'goal-pop' : ''}">${g2}</span>
+            </div>
+
+            <div class="team-box right">
+              <span class="team-role">OPPONENT</span>
+              <span class="team-name">${escapeHtml(oppName)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  let peer = null;
+  function initPeer() {
+    if (peer && !peer.destroyed) return;
+    peer = new Peer(SCOREBOARD_ROOM_ID);
+
+    peer.on('connection', (conn) => {
+      conn.on('data', (data) => renderBoard(data));
+    });
+
+    peer.on('disconnected', () => {
+      setTimeout(() => {
+        if (peer && !peer.destroyed) peer.reconnect();
+      }, 2000);
+    });
+
+    peer.on('error', () => {
+      peer.destroy();
+      peer = null;
+      setTimeout(initPeer, 2500);
+    });
+  }
+
+  initPeer();
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'sb_last_event' && e.newValue) {
+      renderBoard(JSON.parse(e.newValue));
+    }
+  });
+</script>
+</body>
+</html>

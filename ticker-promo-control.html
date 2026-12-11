@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Control Promo Ticker - Blue Gaming</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  body {
+    background: #070d1f;
+    color: #ffffff;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+
+  .panel {
+    width: 100%;
+    max-width: 520px;
+    background: linear-gradient(145deg, #0d1936, #142754);
+    border: 2px solid #00a8ff;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 12px 30px rgba(0, 168, 255, 0.25);
+    align-self: flex-start;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(0, 168, 255, 0.3);
+  }
+
+  .header h2 {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 20px;
+    color: #00f2fe;
+    letter-spacing: 1px;
+  }
+
+  .badge {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 71, 87, 0.2);
+    color: #ff4757;
+    border: 1px solid #ff4757;
+  }
+
+  .badge.online {
+    background: rgba(46, 204, 113, 0.2);
+    color: #2ecc71;
+    border-color: #2ecc71;
+  }
+
+  .box {
+    background: rgba(6, 13, 30, 0.78);
+    border: 1px solid rgba(0, 210, 255, 0.28);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+
+  .box label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #82ccdd;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+  }
+
+  .preview-list {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.55;
+    color: #e2e8f0;
+  }
+
+  .speed-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  input[type="range"] {
+    flex: 1;
+    accent-color: #00f2fe;
+  }
+
+  .speed-val {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    color: #00f2fe;
+    min-width: 56px;
+    text-align: right;
+  }
+
+  button {
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 800;
+    transition: transform 0.12s ease;
+  }
+
+  button:active {
+    transform: scale(0.95);
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .btn-show {
+    padding: 12px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    background: linear-gradient(90deg, #00a8ff, #00f2fe);
+    color: #051126;
+  }
+
+  .btn-hide {
+    padding: 12px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    background: transparent;
+    color: #ff4757;
+    border: 1px solid #ff4757;
+  }
+
+  .btn-hide:hover {
+    background: #ff4757;
+    color: #ffffff;
+  }
+
+  .btn-recon {
+    margin-top: 10px;
+    width: 100%;
+    padding: 9px;
+    font-size: 13px;
+    background: #00a8ff;
+    color: #061021;
+  }
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <div class="header">
+    <h2>KAWALAN PROMO TICKER</h2>
+    <span class="badge" id="connStatus">MENCARI OVERLAY...</span>
+  </div>
+
+  <div class="box">
+    <label>SENARAI TEKS BERGERAK</label>
+    <div class="preview-list">
+      • REVIEW FREE<br>
+      • POTONG QUE HEART ME (1COIN)<br>
+      • VVIP RM 1 POTONG QUE SEMUA<br>
+      • FRIENDLY RM 2 - 6MINIT<br>
+      • RM5 - 7 MINIT BO3<br>
+      • SUSUN RACIKAN RM10 2 GAMEPLAY
+    </div>
+  </div>
+
+  <div class="box">
+    <label>KELAJUAN LERETAN (SAKIT/LAJU)</label>
+    <div class="speed-row">
+      <input type="range" id="speedRange" min="8" max="30" value="16" oninput="updateSpeedLabel()">
+      <span class="speed-val" id="speedVal">16s</span>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn-show" onclick="sendTicker(true)">PAPAR / KEMAS KINI</button>
+    <button class="btn-hide" onclick="sendTicker(false)">SEMBUNYI</button>
+  </div>
+
+  <button class="btn-recon" id="reconBtn" onclick="connectOverlay()" style="display:none;">SAMBUNG SEMULA KE OVERLAY</button>
+</div>
+
+<script>
+  const TARGET_ID = 'safuan-efootball-promo-ticker-2026';
+  let peer = null;
+  let conn = null;
+  let lastPayload = null;
+
+  const ITEMS = [
+    { text: 'REVIEW FREE', kind: 'free' },
+    { text: 'POTONG QUE HEART ME (1COIN)', kind: 'hm' },
+    { text: 'VVIP RM 1 POTONG QUE SEMUA', kind: 'vvip' },
+    { text: 'FRIENDLY RM 2 - 6MINIT', kind: 'promo' },
+    { text: 'RM5 - 7 MINIT BO3', kind: 'promo' },
+    { text: 'SUSUN RACIKAN RM10 2 GAMEPLAY', kind: 'vvip' }
+  ];
+
+  function updateSpeedLabel() {
+    const val = document.getElementById('speedRange').value;
+    document.getElementById('speedVal').textContent = `${val}s`;
+  }
+
+  function sendTicker(visible) {
+    const payload = {
+      type: 'TICKER_EVENT',
+      ts: Date.now(),
+      visible: visible,
+      speedSec: Number(document.getElementById('speedRange').value) || 16,
+      items: ITEMS
+    };
+
+    lastPayload = payload;
+    localStorage.setItem('ticker_last_event', JSON.stringify(payload));
+
+    if (conn && conn.open) {
+      conn.send(payload);
+    } else {
+      connectOverlay();
+    }
+  }
+
+  function initPeer() {
+    if (peer) peer.destroy();
+    peer = new Peer();
+    peer.on('open', () => connectOverlay());
+  }
+
+  function connectOverlay() {
+    if (!peer || peer.disconnected || peer.destroyed) {
+      initPeer();
+      return;
+    }
+
+    const st = document.getElementById('connStatus');
+    const rb = document.getElementById('reconBtn');
+    st.textContent = 'MENYAMBUNG...';
+    st.classList.remove('online');
+
+    conn = peer.connect(TARGET_ID, { reliable: true });
+    conn.on('open', () => {
+      st.textContent = 'BERSAMBUNG (LIVE)';
+      st.classList.add('online');
+      rb.style.display = 'none';
+      if (lastPayload) conn.send(lastPayload);
+    });
+    conn.on('close', () => {
+      st.textContent = 'TERPUTUS';
+      st.classList.remove('online');
+      rb.style.display = 'block';
+    });
+    conn.on('error', () => {
+      st.textContent = 'GAGAL SAMBUNG';
+      st.classList.remove('online');
+      rb.style.display = 'block';
+    });
+  }
+
+  updateSpeedLabel();
+  initPeer();
+  setInterval(() => {
+    if (!conn || !conn.open) connectOverlay();
+  }, 3000);
+</script>
+</body>
+</html>

@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Control Queue Review SQ</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  body {
+    background: #070d1f;
+    color: #ffffff;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+
+  .panel {
+    width: 100%;
+    max-width: 560px;
+    background: linear-gradient(145deg, #0d1936, #142754);
+    border: 2px solid #00a8ff;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 12px 30px rgba(0, 168, 255, 0.25);
+    align-self: flex-start;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(0, 168, 255, 0.3);
+  }
+
+  .header h2 {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 20px;
+    color: #00f2fe;
+    letter-spacing: 1px;
+  }
+
+  .badge {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 71, 87, 0.2);
+    color: #ff4757;
+    border: 1px solid #ff4757;
+  }
+
+  .badge.online {
+    background: rgba(46, 204, 113, 0.2);
+    color: #2ecc71;
+    border-color: #2ecc71;
+  }
+
+  .add-box {
+    background: rgba(6, 13, 30, 0.78);
+    border: 1px solid rgba(0, 210, 255, 0.28);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+
+  .add-box label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #82ccdd;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(0, 210, 255, 0.5);
+    background: rgba(5, 12, 28, 0.9);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    outline: none;
+    margin-bottom: 10px;
+  }
+
+  input[type="text"]:focus {
+    border-color: #00f2fe;
+  }
+
+  .tier-btns {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  button {
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 800;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+
+  button:active {
+    transform: scale(0.95);
+  }
+
+  .btn-free {
+    padding: 10px 6px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    background: #0284c7;
+    color: #ffffff;
+  }
+
+  .btn-hm {
+    padding: 10px 6px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    background: linear-gradient(135deg, #db2777, #f472b6);
+    color: #ffffff;
+  }
+
+  .btn-vvip {
+    padding: 10px 6px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    background: linear-gradient(135deg, #eab308, #fde047);
+    color: #1c1400;
+  }
+
+  .top-actions {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .btn-next {
+    padding: 11px 8px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    background: #2ecc71;
+    color: #05180c;
+  }
+
+  .btn-vis {
+    padding: 11px 8px;
+    font-size: 13px;
+    background: rgba(0, 242, 254, 0.18);
+    color: #00f2fe;
+    border: 1px solid #00f2fe;
+  }
+
+  .btn-clear {
+    padding: 11px 8px;
+    font-size: 13px;
+    background: transparent;
+    color: #ff4757;
+    border: 1px solid #ff4757;
+  }
+
+  .list-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+
+  .row-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: rgba(5, 11, 26, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+  }
+
+  .row-card.vvip { border-left: 4px solid #facc15; }
+  .row-card.hm { border-left: 4px solid #f472b6; }
+  .row-card.free { border-left: 4px solid #38bdf8; }
+
+  .row-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .pos-num {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    color: #00f2fe;
+    min-width: 26px;
+  }
+
+  .u-name {
+    font-size: 16px;
+    font-weight: 800;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .u-tag {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .row-btns {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .mini-btn {
+    padding: 5px 7px;
+    font-size: 11px;
+    border-radius: 6px;
+  }
+
+  .m-hm { background: #db2777; color: #fff; }
+  .m-vvip { background: #eab308; color: #1a1200; }
+  .m-del { background: rgba(255, 71, 87, 0.25); color: #ff6b81; border: 1px solid #ff4757; }
+
+  .btn-recon {
+    margin-top: 10px;
+    width: 100%;
+    padding: 9px;
+    font-size: 13px;
+    background: #00a8ff;
+    color: #061021;
+  }
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <div class="header">
+    <h2>QUEUE REVIEW SQ</h2>
+    <span class="badge" id="connStatus">MENCARI OVERLAY...</span>
+  </div>
+
+  <div class="add-box">
+    <label>NAMA PENONTON (AUTO NAIK JIKA NAMA SAMA UPGRADE)</label>
+    <input type="text" id="nameInput" placeholder="Taip nama penonton..." onkeydown="if(event.key==='Enter') addEntry('FREE')">
+    <div class="tier-btns">
+      <button class="btn-free" onclick="addEntry('FREE')">+ FREE</button>
+      <button class="btn-hm" onclick="addEntry('HM')">+ HEART ME</button>
+      <button class="btn-vvip" onclick="addEntry('VVIP')">+ VVIP (RM1)</button>
+    </div>
+  </div>
+
+  <div class="top-actions">
+    <button class="btn-next" onclick="completeFirst()">✓ SELESAI / NEXT (#1)</button>
+    <button class="btn-vis" id="visBtn" onclick="toggleVisible()">PAPAR: ON</button>
+    <button class="btn-clear" onclick="clearQueue()">KOSONGKAN</button>
+  </div>
+
+  <div class="list-wrap" id="listWrap"></div>
+
+  <button class="btn-recon" id="reconBtn" onclick="connectOverlay()" style="display:none;">SAMBUNG SEMULA KE OVERLAY</button>
+</div>
+
+<script>
+  const TARGET_ID = 'safuan-efootball-rev-queue-2026';
+  let peer = null;
+  let conn = null;
+  let visible = true;
+  let lastPayload = null;
+
+  // Simpan dalam localStorage supaya tak hilang jika ter-refresh
+  let queue = JSON.parse(localStorage.getItem('rev_q_data') || '[]');
+
+  const TIER_WEIGHT = { VVIP: 3, HM: 2, FREE: 1 };
+
+  function sortQueue() {
+    queue.sort((a, b) => {
+      if (TIER_WEIGHT[b.tier] !== TIER_WEIGHT[a.tier]) {
+        return TIER_WEIGHT[b.tier] - TIER_WEIGHT[a.tier];
+      }
+      return a.joinedAt - b.joinedAt; // FIFO dalam tier yang sama
+    });
+  }
+
+  function saveAndSync() {
+    sortQueue();
+    localStorage.setItem('rev_q_data', JSON.stringify(queue));
+    renderControlList();
+
+    const payload = {
+      type: 'REV_Q_EVENT',
+      ts: Date.now(),
+      visible: visible,
+      queue: queue
+    };
+    lastPayload = payload;
+    localStorage.setItem('rev_q_last_event', JSON.stringify(payload));
+
+    if (conn && conn.open) {
+      conn.send(payload);
+    } else {
+      connectOverlay();
+    }
+  }
+
+  function addEntry(tier) {
+    const inp = document.getElementById('nameInput');
+    const rawName = inp.value.trim();
+    if (!rawName) return;
+
+    const existingIdx = queue.findIndex(x => x.name.toLowerCase() === rawName.toLowerCase());
+    if (existingIdx !== -1) {
+      // Kalau nama dah ada, upgrade tier jika lebih tinggi
+      if (TIER_WEIGHT[tier] > TIER_WEIGHT[queue[existingIdx].tier]) {
+        queue[existingIdx].tier = tier;
+        queue[existingIdx].joinedAt = Date.now();
+      }
+    } else {
+      queue.push({
+        id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        name: rawName,
+        tier: tier,
+        joinedAt: Date.now()
+      });
+    }
+
+    inp.value = '';
+    inp.focus();
+    visible = true;
+    document.getElementById('visBtn').textContent = 'PAPAR: ON';
+    saveAndSync();
+  }
+
+  function upgradeItem(id, newTier) {
+    const item = queue.find(x => x.id === id);
+    if (!item) return;
+    item.tier = newTier;
+    item.joinedAt = Date.now();
+    saveAndSync();
+  }
+
+  function removeItem(id) {
+    queue = queue.filter(x => x.id !== id);
+    saveAndSync();
+  }
+
+  function completeFirst() {
+    if (queue.length === 0) return;
+    queue.shift();
+    saveAndSync();
+  }
+
+  function toggleVisible() {
+    visible = !visible;
+    document.getElementById('visBtn').textContent = visible ? 'PAPAR: ON' : 'PAPAR: OFF';
+    saveAndSync();
+  }
+
+  function clearQueue() {
+    queue = [];
+    saveAndSync();
+  }
+
+  function renderControlList() {
+    const wrap = document.getElementById('listWrap');
+    if (queue.length === 0) {
+      wrap.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:16px;font-weight:700;">Tiada nama dalam queue review.</div>`;
+      return;
+    }
+
+    wrap.innerHTML = queue.map((item, idx) => {
+      const cls = item.tier === 'VVIP' ? 'vvip' : (item.tier === 'HM' ? 'hm' : 'free');
+      const label = item.tier === 'VVIP' ? 'VVIP RM1' : (item.tier === 'HM' ? 'HEART ME' : 'FREE');
+
+      return `
+        <div class="row-card ${cls}">
+          <div class="row-info">
+            <span class="pos-num">#${idx + 1}</span>
+            <span class="u-name">${item.name}</span>
+            <span class="u-tag">${label}</span>
+          </div>
+          <div class="row-btns">
+            ${item.tier === 'FREE' ? `<button class="mini-btn m-hm" onclick="upgradeItem('${item.id}','HM')" title="Potong ke Heart Me">↑ HM</button>` : ''}
+            ${item.tier !== 'VVIP' ? `<button class="mini-btn m-vvip" onclick="upgradeItem('${item.id}','VVIP')" title="Potong ke VVIP RM1">↑ VVIP</button>` : ''}
+            <button class="mini-btn m-del" onclick="removeItem('${item.id}')">✕</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function initPeer() {
+    if (peer) peer.destroy();
+    peer = new Peer();
+    peer.on('open', () => connectOverlay());
+  }
+
+  function connectOverlay() {
+    if (!peer || peer.disconnected || peer.destroyed) {
+      initPeer();
+      return;
+    }
+
+    const st = document.getElementById('connStatus');
+    const rb = document.getElementById('reconBtn');
+    st.textContent = 'MENYAMBUNG...';
+    st.classList.remove('online');
+
+    conn = peer.connect(TARGET_ID, { reliable: true });
+    conn.on('open', () => {
+      st.textContent = 'BERSAMBUNG (LIVE)';
+      st.classList.add('online');
+      rb.style.display = 'none';
+      saveAndSync();
+    });
+    conn.on('close', () => {
+      st.textContent = 'TERPUTUS';
+      st.classList.remove('online');
+      rb.style.display = 'block';
+    });
+    conn.on('error', () => {
+      st.textContent = 'GAGAL SAMBUNG';
+      st.classList.remove('online');
+      rb.style.display = 'block';
+    });
+  }
+
+  sortQueue();
+  renderControlList();
+  initPeer();
+
+  setInterval(() => {
+    if (!conn || !conn.open) connectOverlay();
+  }, 3000);
+</script>
+</body>
+</html>

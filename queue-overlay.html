@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Queue Friendly Overlay - Ultra Blue Gaming</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,700;1,700&family=Orbitron:wght@700;900&family=Rajdhani:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: transparent;
+    overflow: hidden;
+    padding: 20px;
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  .queue-wrapper {
+    position: relative;
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 16px;
+    background: linear-gradient(90deg, #00f2fe, #0051ff, #ffffff, #00f2fe, #0051ff);
+    background-size: 300% 300%;
+    animation: borderFlow 3.5s linear infinite, boxFloat 4.2s ease-in-out infinite;
+    box-shadow: 0 0 26px rgba(0, 168, 255, 0.7);
+    min-width: 440px;
+    max-width: 560px;
+  }
+
+  @keyframes borderFlow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+
+  @keyframes boxFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3px); }
+  }
+
+  .queue-panel {
+    position: relative;
+    width: 100%;
+    background: radial-gradient(circle at top left, rgba(16, 44, 104, 0.97), rgba(5, 11, 28, 0.98) 80%);
+    border-radius: 13px;
+    padding: 14px 18px;
+    color: #ffffff;
+    overflow: hidden;
+  }
+
+  .cyber-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0, 242, 254, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 242, 254, 0.08) 1px, transparent 1px);
+    background-size: 16px 16px;
+    animation: gridScroll 8s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes gridScroll {
+    0% { background-position: 0 0; }
+    100% { background-position: 32px 32px; }
+  }
+
+  .queue-panel::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 242, 254, 0.18), transparent);
+    transform: skewX(-25deg);
+    animation: lightSweep 4.2s infinite ease-in-out;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  @keyframes lightSweep {
+    0% { left: -120%; }
+    45% { left: 160%; }
+    100% { left: 160%; }
+  }
+
+  .header {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1.5px solid rgba(0, 242, 254, 0.35);
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .live-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #00f2fe;
+    box-shadow: 0 0 12px #00f2fe;
+    animation: pulseDot 1.2s infinite alternate;
+  }
+
+  @keyframes pulseDot {
+    from { transform: scale(0.8); opacity: 0.7; }
+    to { transform: scale(1.25); opacity: 1; }
+  }
+
+  .header-title {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: 1.5px;
+    color: #ffffff;
+    text-shadow: 0 0 12px rgba(0, 242, 254, 0.85);
+  }
+
+  .total-badge {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: #00f2fe;
+    background: rgba(0, 168, 255, 0.15);
+    border: 1px solid rgba(0, 242, 254, 0.45);
+    padding: 2px 9px;
+    border-radius: 6px;
+  }
+
+  .queue-list {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .queue-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(4, 13, 34, 0.82);
+    border: 1px solid rgba(0, 210, 255, 0.32);
+    border-left: 4px solid #00a8ff;
+    border-radius: 9px;
+    padding: 8px 14px;
+    overflow: hidden;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    animation: slideInItem 0.35s ease-out;
+  }
+
+  @keyframes slideInItem {
+    from { opacity: 0; transform: translateX(-18px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* Giliran #1 (Sedang Main / Seterusnya) lebih menonjol */
+  .queue-item.is-first {
+    border-color: #00f2fe;
+    border-left: 5px solid #00f2fe;
+    background: linear-gradient(90deg, rgba(0, 119, 255, 0.32), rgba(6, 18, 48, 0.88));
+    box-shadow: 0 0 14px rgba(0, 242, 254, 0.3);
+  }
+
+  .left-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .rank-num {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 20px;
+    font-weight: 900;
+    color: #00f2fe;
+    min-width: 28px;
+    text-shadow: 0 0 10px rgba(0, 242, 254, 0.75);
+    animation: numPulse 2.2s ease-in-out infinite alternate;
+  }
+
+  .queue-item.is-first .rank-num {
+    color: #ffd700;
+    text-shadow: 0 0 14px rgba(255, 215, 0, 0.9);
+  }
+
+  @keyframes numPulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.08); }
+  }
+
+  .player-name {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: #ffffff;
+    text-transform: uppercase;
+  }
+
+  .right-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .turn-tag {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: rgba(255, 215, 0, 0.18);
+    color: #ffd700;
+    border: 1px solid rgba(255, 215, 0, 0.6);
+    animation: tagBlink 1.3s infinite alternate;
+  }
+
+  @keyframes tagBlink {
+    from { opacity: 0.7; }
+    to { opacity: 1; }
+  }
+
+  /* Keadaan Bila Sudah Di-tick (10 Saat Undur & Hilang) */
+  .queue-item.clearing {
+    border-color: #2ecc71;
+    border-left: 5px solid #2ecc71;
+    background: rgba(12, 55, 38, 0.85);
+    animation: clearingShake 0.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes clearingShake {
+    from { transform: translateX(0px); }
+    to { transform: translateX(3px); }
+  }
+
+  .queue-item.clearing .player-name {
+    text-decoration: line-through;
+    color: #a3f7bf;
+  }
+
+  .countdown-badge {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 900;
+    color: #2ecc71;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid #2ecc71;
+    padding: 3px 9px;
+    border-radius: 6px;
+    text-shadow: 0 0 8px rgba(46, 204, 113, 0.8);
+  }
+
+  /* Bar Kemajuan 10 Saat di Bawah Item */
+  .progress-bar-bg {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.12);
+    z-index: 3;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #00f2fe, #2ecc71);
+    box-shadow: 0 0 8px #2ecc71;
+    transition: width 0.2s linear;
+  }
+
+  /* Animasi Hilang Gempak Selepas 10 Saat */
+  .queue-item.vanish {
+    animation: vanishOut 0.55s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards !important;
+  }
+
+  @keyframes vanishOut {
+    0% {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      filter: brightness(2);
+    }
+    50% {
+      opacity: 0.7;
+      transform: translateX(35px) scale(1.04);
+      filter: brightness(2.5);
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(120px) scale(0.75);
+      filter: blur(4px);
+    }
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 14px 10px;
+    color: #82ccdd;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .status-dot {
+    position: absolute;
+    bottom: 5px;
+    right: 8px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #ff4757;
+    z-index: 5;
+  }
+  .status-dot.connected {
+    background-color: #2ecc71;
+    box-shadow: 0 0 8px #2ecc71;
+  }
+</style>
+</head>
+<body>
+
+  <div class="queue-wrapper">
+    <div class="queue-panel">
+      <div class="cyber-grid"></div>
+
+      <div class="header">
+        <div class="header-left">
+          <span class="live-dot"></span>
+          <span class="header-title">QUEUE FRIENDLY</span>
+        </div>
+        <span class="total-badge" id="totalBadge">0 QUE</span>
+      </div>
+
+      <div class="queue-list" id="queueList">
+        <div class="empty-state">MENUNGGU GILIRAN PENONTON...</div>
+      </div>
+
+      <div class="status-dot" id="statusDot" title="Status Sambungan Control"></div>
+    </div>
+  </div>
+
+<script>
+  const QUEUE_ROOM_ID = 'safuan-gaming-queue-overlay-2026';
+  const DURATION_MS = 10000; // 10 saat
+
+  let queueItems = JSON.parse(localStorage.getItem('friendly_queue_state')) || [];
+  let vanishingIds = new Set();
+
+  function renderQueue() {
+    const listEl = document.getElementById('queueList');
+    const badgeEl = document.getElementById('totalBadge');
+    const now = Date.now();
+
+    const activeCount = queueItems.filter(item => !item.doneAt && !vanishingIds.has(item.id)).length;
+    badgeEl.textContent = activeCount + ' QUE';
+
+    if (queueItems.length === 0) {
+      listEl.innerHTML = '<div class="empty-state">MENUNGGU GILIRAN PENONTON...</div>';
+      return;
+    }
+
+    // Nombor giliran dikira berdasarkan senarai semasa (No. 2 automatik jadi No. 1 bila No. 1 hilang)
+    listEl.innerHTML = '';
+
+    queueItems.forEach((item, index) => {
+      const row = document.createElement('div');
+      const isClearing = Boolean(item.doneAt);
+      const isVanishing = vanishingIds.has(item.id);
+      const isFirst = index === 0 && !isClearing;
+
+      row.className = 'queue-item' + (isFirst ? ' is-first' : '') + (isClearing ? ' clearing' : '') + (isVanishing ? ' vanish' : '');
+
+      let rightHtml = '';
+      let progressHtml = '';
+
+      if (isClearing) {
+        const elapsed = now - item.doneAt;
+        const remainingSec = Math.max(0, Math.ceil((DURATION_MS - elapsed) / 1000));
+        const pct = Math.max(0, Math.min(100, ((DURATION_MS - elapsed) / DURATION_MS) * 100));
+
+        rightHtml = `<span class="countdown-badge">DONE • ${remainingSec}s</span>`;
+        progressHtml = `<div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>`;
+      } else if (isFirst) {
+        rightHtml = `<span class="turn-tag">NEXT / MAIN</span>`;
+      }
+
+      row.innerHTML = `
+        <div class="left-info">
+          <span class="rank-num">${index + 1}.</span>
+          <span class="player-name">${escapeHtml(item.name)}</span>
+        </div>
+        <div class="right-status">${rightHtml}</div>
+        ${progressHtml}
+      `;
+
+      listEl.appendChild(row);
+    });
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function saveLocal() {
+    localStorage.setItem('friendly_queue_state', JSON.stringify(queueItems));
+  }
+
+  // Semak unduran 10 saat secara berterusan
+  setInterval(() => {
+    const now = Date.now();
+    let changed = false;
+
+    queueItems.forEach((item) => {
+      if (item.doneAt && !vanishingIds.has(item.id)) {
+        const elapsed = now - item.doneAt;
+        if (elapsed >= DURATION_MS) {
+          vanishingIds.add(item.id);
+          changed = true;
+          renderQueue();
+
+          // Buang terus selepas animasi hilang 550ms selesai
+          setTimeout(() => {
+            queueItems = queueItems.filter(q => q.id !== item.id);
+            vanishingIds.delete(item.id);
+            saveLocal();
+            renderQueue();
+          }, 560);
+        }
+      }
+    });
+
+    if (!changed && queueItems.some(q => q.doneAt)) {
+      renderQueue();
+    }
+  }, 150);
+
+  renderQueue();
+
+  const peer = new Peer(QUEUE_ROOM_ID);
+
+  peer.on('connection', (conn) => {
+    document.getElementById('statusDot').classList.add('connected');
+
+    conn.on('data', (data) => {
+      if (data.type === 'QUEUE_SYNC') {
+        queueItems = data.items || [];
+        vanishingIds.clear();
+        saveLocal();
+        renderQueue();
+      }
+    });
+
+    conn.on('close', () => {
+      document.getElementById('statusDot').classList.remove('connected');
+    });
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'friendly_queue_state' && e.newValue) {
+      queueItems = JSON.parse(e.newValue);
+      renderQueue();
+    }
+  });
+</script>
+</body>
+</html>

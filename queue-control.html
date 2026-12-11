@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Kawalan Queue Friendly - Biru Gaming</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  body {
+    background-color: #070d1f;
+    color: #ffffff;
+    display: flex;
+    justify-content: center;
+    padding: 24px;
+    min-height: 100vh;
+  }
+
+  .panel {
+    width: 100%;
+    max-width: 500px;
+    background: linear-gradient(145deg, #0d1936, #142754);
+    border: 2px solid #00a8ff;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 10px 30px rgba(0, 168, 255, 0.25);
+    align-self: flex-start;
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(0, 168, 255, 0.3);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+  }
+
+  .header h2 {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 21px;
+    color: #00f2fe;
+    letter-spacing: 1px;
+  }
+
+  .badge {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(255, 71, 87, 0.2);
+    color: #ff4757;
+    border: 1px solid #ff4757;
+  }
+
+  .badge.online {
+    background: rgba(46, 204, 113, 0.2);
+    color: #2ecc71;
+    border-color: #2ecc71;
+  }
+
+  .input-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    padding: 11px 14px;
+    border-radius: 9px;
+    border: 1.5px solid #00a8ff;
+    background: rgba(5, 12, 28, 0.85);
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 700;
+    outline: none;
+  }
+
+  input[type="text"]:focus {
+    border-color: #00f2fe;
+    box-shadow: 0 0 12px rgba(0, 242, 254, 0.4);
+  }
+
+  button {
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 800;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+
+  button:active {
+    transform: scale(0.95);
+  }
+
+  .btn-add {
+    padding: 0 20px;
+    font-size: 17px;
+    background: #00f2fe;
+    color: #070d1f;
+    box-shadow: 0 0 12px rgba(0, 242, 254, 0.45);
+  }
+
+  .list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .item-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(6, 12, 28, 0.72);
+    border: 1px solid rgba(0, 168, 255, 0.3);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+
+  .item-card.is-done {
+    border-color: #2ecc71;
+    background: rgba(15, 50, 35, 0.55);
+  }
+
+  .item-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .item-no {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 16px;
+    color: #00f2fe;
+    min-width: 24px;
+  }
+
+  .item-name {
+    font-size: 19px;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  .item-card.is-done .item-name {
+    text-decoration: line-through;
+    color: #a3f7bf;
+  }
+
+  .item-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-tick {
+    padding: 6px 12px;
+    font-size: 14px;
+    background: #2ecc71;
+    color: #070d1f;
+  }
+
+  .btn-tick.done-btn {
+    background: #f1c40f;
+    color: #070d1f;
+  }
+
+  .btn-del {
+    padding: 6px 10px;
+    font-size: 14px;
+    background: rgba(255, 71, 87, 0.2);
+    color: #ff4757;
+    border: 1px solid #ff4757;
+  }
+
+  .footer-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .btn-clear-all {
+    width: 100%;
+    padding: 10px;
+    font-size: 15px;
+    background: transparent;
+    color: #ff4757;
+    border: 1px solid #ff4757;
+  }
+
+  .btn-clear-all:hover {
+    background: #ff4757;
+    color: #fff;
+  }
+
+  .btn-reconnect {
+    width: 100%;
+    padding: 9px;
+    font-size: 14px;
+    background: #00a8ff;
+    color: #070d1f;
+  }
+
+  .hint {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #82ccdd;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <div class="header">
+    <h2>KAWALAN QUE FRIENDLY</h2>
+    <span class="badge" id="connStatus">MENCARI OVERLAY...</span>
+  </div>
+
+  <div class="input-group">
+    <input type="text" id="nameInput" placeholder="Taip username penonton (cth: SAFPHIRE)..." onkeydown="if(event.key==='Enter') addPlayer()">
+    <button class="btn-add" onclick="addPlayer()">+ TAMBAH</button>
+  </div>
+
+  <div class="list-container" id="controlList"></div>
+
+  <div class="footer-btns">
+    <button class="btn-clear-all" onclick="clearAll()">KOSONGKAN SEMUA QUE</button>
+    <button class="btn-reconnect" id="reconnectBtn" onclick="connectOverlay()" style="display:none;">SAMBUNG SEMULA KE OVERLAY</button>
+  </div>
+
+  <div class="hint">Tekan <b>TICK (10s)</b> selepas selesai main — bar 10 saat akan jalan, kemudian hilang &amp; giliran seterusnya naik ke No. 1.</div>
+</div>
+
+<script>
+  const TARGET_ID = 'safuan-gaming-queue-overlay-2026';
+  let conn = null;
+  let items = JSON.parse(localStorage.getItem('friendly_queue_state')) || [];
+
+  function saveAndSync() {
+    localStorage.setItem('friendly_queue_state', JSON.stringify(items));
+    renderControlList();
+    if (conn && conn.open) {
+      conn.send({
+        type: 'QUEUE_SYNC',
+        items: items
+      });
+    }
+  }
+
+  function addPlayer() {
+    const input = document.getElementById('nameInput');
+    const name = input.value.trim();
+    if (!name) return;
+
+    items.push({
+      id: Date.now().toString() + '-' + Math.random().toString(36).slice(2, 6),
+      name: name,
+      doneAt: null
+    });
+
+    input.value = '';
+    input.focus();
+    saveAndSync();
+  }
+
+  function tickPlayer(id) {
+    const target = items.find(i => i.id === id);
+    if (!target) return;
+    // Jika belum tick, mula kiraan 10 saat; jika ditekan lagi semasa sedang kira, batal tick
+    target.doneAt = target.doneAt ? null : Date.now();
+    saveAndSync();
+  }
+
+  function removePlayer(id) {
+    items = items.filter(i => i.id !== id);
+    saveAndSync();
+  }
+
+  function clearAll() {
+    if (confirm('Kosongkan semua nama dalam queue?')) {
+      items = [];
+      saveAndSync();
+    }
+  }
+
+  function renderControlList() {
+    const list = document.getElementById('controlList');
+    if (items.length === 0) {
+      list.innerHTML = '<div style="text-align:center;color:#82ccdd;padding:12px;">Belum ada nama dalam queue.</div>';
+      return;
+    }
+
+    list.innerHTML = '';
+    items.forEach((item, idx) => {
+      const isDone = Boolean(item.doneAt);
+      const card = document.createElement('div');
+      card.className = 'item-card' + (isDone ? ' is-done' : '');
+
+      card.innerHTML = `
+        <div class="item-left">
+          <span class="item-no">${idx + 1}.</span>
+          <span class="item-name">${escapeHtml(item.name)}</span>
+        </div>
+        <div class="item-actions">
+          <button class="btn-tick ${isDone ? 'done-btn' : ''}" onclick="tickPlayer('${item.id}')">
+            ${isDone ? 'BATAL 10s' : '✓ TICK (10s)'}
+          </button>
+          <button class="btn-del" onclick="removePlayer('${item.id}')">✕</button>
+        </div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  // Bersihkan item yang sudah melepasi 10.6 saat secara automatik di panel kawalan
+  setInterval(() => {
+    const now = Date.now();
+    const beforeLen = items.length;
+    items = items.filter(i => !i.doneAt || (now - i.doneAt) < 10600);
+    if (items.length !== beforeLen) {
+      localStorage.setItem('friendly_queue_state', JSON.stringify(items));
+      renderControlList();
+    }
+  }, 500);
+
+  renderControlList();
+
+  const peer = new Peer();
+
+  function connectOverlay() {
+    const statusEl = document.getElementById('connStatus');
+    const reconBtn = document.getElementById('reconnectBtn');
+    statusEl.textContent = 'MENYAMBUNG...';
+    statusEl.classList.remove('online');
+
+    conn = peer.connect(TARGET_ID);
+
+    conn.on('open', () => {
+      statusEl.textContent = 'BERSAMBUNG (LIVE)';
+      statusEl.classList.add('online');
+      reconBtn.style.display = 'none';
+      conn.send({ type: 'QUEUE_SYNC', items: items });
+    });
+
+    conn.on('close', () => {
+      statusEl.textContent = 'TERPUTUS';
+      statusEl.classList.remove('online');
+      reconBtn.style.display = 'block';
+    });
+
+    conn.on('error', () => {
+      statusEl.textContent = 'GAGAL SAMBUNG';
+      statusEl.classList.remove('online');
+      reconBtn.style.display = 'block';
+    });
+  }
+
+  peer.on('open', () => {
+    connectOverlay();
+  });
+
+  setInterval(() => {
+    if (!conn || !conn.open) {
+      connectOverlay();
+    }
+  }, 4000);
+</script>
+</body>
+</html>
