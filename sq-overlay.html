@@ -7,77 +7,243 @@
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,700;1,700&family=Orbitron:wght@700;900&family=Rajdhani:wght@700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --primary: #00f2fe;
-    --secondary: #0066ff;
-    --accent: #ffffff;
-    --glow: rgba(0, 242, 254, 0.8);
-    --bg1: rgba(12, 34, 84, 0.96);
-    --bg2: rgba(5, 10, 24, 0.98);
-    --grade-color: #00f2fe;
-    --grade-glow: rgba(0, 242, 254, 0.85);
+    --neon: #00f2fe;
+    --blue: #0066ff;
+    --glow: rgba(0, 242, 254, 0.75);
+    --rank-c: #00f2fe;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: transparent; overflow: hidden; padding: 24px; font-family: 'Rajdhani', sans-serif; min-height: 100vh; display: flex; align-items: flex-start; }
-  .stage { position: relative; display: inline-flex; flex-direction: column; gap: 12px; min-width: 460px; max-width: 560px; }
-
-  .card-shell {
-    position: relative;
-    padding: 3px;
-    border-radius: 18px;
-    background: linear-gradient(120deg, var(--primary), var(--secondary), var(--accent), var(--primary));
-    background-size: 300% 300%;
-    animation: borderSpin 3s linear infinite, cardFloat 3.8s ease-in-out infinite, popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    box-shadow: 0 0 28px var(--glow);
+  body {
+    background: transparent;
+    overflow: hidden;
+    padding: 12px;
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
   }
 
-  @keyframes borderSpin { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
-  @keyframes cardFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
-  @keyframes popIn { 0% { opacity: 0; transform: scale(0.84) translateY(12px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+  .stage {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    max-width: 340px;
+  }
 
-  .card-inner { position: relative; border-radius: 15px; background: radial-gradient(circle at top left, var(--bg1), var(--bg2) 80%); padding: 16px 20px; color: #ffffff; overflow: hidden; }
+  .logo-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px 8px 10px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(14, 42, 98, 0.96), rgba(4, 11, 28, 0.98));
+    border: 2px solid var(--neon);
+    box-shadow: 0 0 18px var(--glow);
+    color: #ffffff;
+    overflow: hidden;
+    animation: popLogo 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), floatSoft 3s ease-in-out infinite;
+  }
 
-  .grid-bg {
-    position: absolute; inset: 0;
-    background-image: linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-    background-size: 16px 16px;
-    animation: gridMove 7s linear infinite;
+  .logo-pill.out {
+    animation: fadeOut 0.22s ease-in forwards;
+  }
+
+  .logo-pill::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -120%; width: 55%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+    transform: skewX(-24deg);
+    animation: sweep 2.4s infinite ease-in-out;
     pointer-events: none;
   }
 
-  @keyframes gridMove { 0% { background-position: 0 0; } 100% { background-position: 32px 32px; } }
-
-  .card-inner::after {
-    content: ''; position: absolute; top: 0; left: -120%; width: 55%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-    transform: skewX(-25deg); animation: sweep 3.6s infinite ease-in-out; pointer-events: none;
+  .icon-ring {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0, 242, 254, 0.16);
+    border: 1.5px solid var(--neon);
+    color: var(--neon);
+    flex-shrink: 0;
   }
 
-  @keyframes sweep { 0% { left: -120%; } 45% { left: 160%; } 100% { left: 160%; } }
+  .logo-texts {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+  }
 
-  .header-row { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1.5px solid rgba(255, 255, 255, 0.16); }
-  .tag-title { font-family: 'Chakra Petch', sans-serif; font-size: 18px; font-weight: 700; font-style: italic; letter-spacing: 1.5px; color: var(--primary); text-shadow: 0 0 12px var(--glow); }
-  .mode-pill { font-family: 'Orbitron', sans-serif; font-size: 10px; padding: 3px 8px; border-radius: 6px; background: rgba(255, 255, 255, 0.1); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.25); }
+  .logo-kicker {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #7dd3fc;
+  }
 
-  .step-focus { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 6px 2px; }
-  .step-sub { font-size: 14px; font-weight: 700; letter-spacing: 1.2px; color: #cbd5e1; text-transform: uppercase; }
-  .step-big { font-family: 'Orbitron', sans-serif; font-size: 40px; font-weight: 900; color: #ffffff; text-shadow: 0 0 18px var(--glow); animation: bigPulse 1.5s infinite alternate ease-in-out; }
-  @keyframes bigPulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+  .logo-main {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    color: #ffffff;
+    text-shadow: 0 0 10px var(--glow);
+  }
 
-  .step-badge-right { font-family: 'Chakra Petch', sans-serif; font-size: 18px; font-weight: 700; padding: 6px 14px; border-radius: 10px; background: rgba(255, 255, 255, 0.12); border: 1px solid var(--primary); color: var(--primary); text-transform: uppercase; }
+  .suspense-box {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 11px 15px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(12, 36, 86, 0.97), rgba(4, 10, 26, 0.99));
+    border: 2px solid #00f2fe;
+    box-shadow: 0 0 24px rgba(0, 242, 254, 0.75);
+    color: #ffffff;
+    overflow: hidden;
+    animation: popLogo 0.22s ease-out, shakeSuspense 0.35s infinite alternate;
+  }
 
-  .chips-bar { position: relative; z-index: 2; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.12); display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .chip { background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 8px; padding: 6px 8px; text-align: center; }
-  .chip-k { font-size: 11px; color: #94a3b8; font-weight: 700; }
-  .chip-v { font-family: 'Orbitron', sans-serif; font-size: 15px; font-weight: 900; color: #ffffff; }
+  .suspense-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    color: #00f2fe;
+  }
 
-  .result-box { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-  .score-num { font-family: 'Orbitron', sans-serif; font-size: 52px; font-weight: 900; line-height: 1; color: var(--primary); text-shadow: 0 0 22px var(--glow); animation: scorePop 1.4s infinite alternate ease-in-out; }
-  @keyframes scorePop { from { transform: scale(1); } to { transform: scale(1.07); } }
+  .suspense-q {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: #fde047;
+    text-align: center;
+    text-shadow: 0 0 14px rgba(253, 224, 71, 0.8);
+  }
 
-  .grade-box { text-align: right; }
-  .grade-letter { font-family: 'Orbitron', sans-serif; font-size: 46px; font-weight: 900; line-height: 1; color: var(--grade-color); text-shadow: 0 0 18px var(--grade-glow); }
-  .grade-desc { font-family: 'Chakra Petch', sans-serif; font-size: 20px; font-weight: 700; color: #ffffff; letter-spacing: 0.8px; }
+  .bar-track {
+    width: 190px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    width: 35%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #00f2fe, #fde047);
+    animation: scanBar 1.1s ease-in-out infinite alternate;
+  }
+
+  @keyframes scanBar {
+    0% { width: 20%; }
+    100% { width: 100%; }
+  }
+
+  @keyframes shakeSuspense {
+    0% { transform: translateX(-1.5px); }
+    100% { transform: translateX(1.5px); }
+  }
+
+  .result-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 11px 14px;
+    border-radius: 15px;
+    background: linear-gradient(140deg, rgba(12, 35, 84, 0.97), rgba(4, 10, 24, 0.99));
+    border: 2px solid var(--rank-c);
+    box-shadow: 0 0 22px rgba(0, 242, 254, 0.55);
+    color: #ffffff;
+    overflow: hidden;
+    animation: revealPop 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275), floatSoft 3.6s ease-in-out infinite;
+  }
+
+  .result-box.out {
+    animation: fadeOut 0.22s ease-in forwards;
+  }
+
+  .res-top {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .rank-badge {
+    width: 44px; height: 44px;
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 24px; font-weight: 900;
+    color: var(--rank-c);
+    background: rgba(0, 0, 0, 0.45);
+    border: 2px solid var(--rank-c);
+    flex-shrink: 0;
+  }
+
+  .res-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
+  .res-score {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 17px; font-weight: 900;
+    color: #ffffff;
+  }
+
+  .res-tag {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 13px; font-weight: 700;
+    color: var(--rank-c);
+    text-transform: uppercase;
+  }
+
+  .res-reason {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #e2e8f0;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  @keyframes popLogo {
+    0% { opacity: 0; transform: scale(0.75) translateY(6px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  @keyframes revealPop {
+    0% { opacity: 0; transform: scale(0.82); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes floatSoft {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+  }
+
+  @keyframes sweep {
+    0% { left: -120%; }
+    50% { left: 160%; }
+    100% { left: 160%; }
+  }
+
+  @keyframes fadeOut {
+    0% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.9); }
+  }
 </style>
 </head>
 <body>
@@ -87,43 +253,70 @@
 <script>
   const ROOM_ID = 'ef-sq-2026-rx9k';
   let lastSeenTs = 0;
+  let suspenseTimer = null;
+  let autoHideTimer = null;
+  let fadeTimer = null;
 
-  const BLUE_GAMING_THEME = {
-    name: 'BLUE GAMING', primary: '#00f2fe', secondary: '#0066ff', accent: '#ffffff',
-    glow: 'rgba(0, 242, 254, 0.8)', bg1: 'rgba(12, 34, 84, 0.96)', bg2: 'rgba(5, 10, 24, 0.98)',
-    gradeColor: '#00f2fe', gradeGlow: 'rgba(0, 242, 254, 0.85)'
+  const RANK_COLOR = {
+    S: '#fde047',
+    A: '#00f2fe',
+    B: '#38bdf8',
+    C: '#60a5fa',
+    D: '#facc15',
+    E: '#fb923c',
+    F: '#94a3b8'
   };
 
-  const GRADE_THEMES = {
-    A: { name: 'GRED A • CEMERLANG', primary: '#34d399', secondary: '#059669', accent: '#fde047', glow: 'rgba(52, 211, 153, 0.85)', bg1: 'rgba(7, 59, 46, 0.96)', bg2: 'rgba(4, 18, 15, 0.98)', gradeColor: '#fde047', gradeGlow: 'rgba(253, 224, 71, 0.9)' },
-    B: { name: 'GRED B • KEPUJIAN', primary: '#00f2fe', secondary: '#0284c7', accent: '#bae6fd', glow: 'rgba(0, 242, 254, 0.85)', bg1: 'rgba(10, 38, 89, 0.96)', bg2: 'rgba(5, 12, 28, 0.98)', gradeColor: '#00f2fe', gradeGlow: 'rgba(0, 242, 254, 0.9)' },
-    C: { name: 'GRED C • BAIK', primary: '#38bdf8', secondary: '#2563eb', accent: '#e0f2fe', glow: 'rgba(56, 189, 248, 0.8)', bg1: 'rgba(14, 33, 74, 0.96)', bg2: 'rgba(6, 12, 26, 0.98)', gradeColor: '#7dd3fc', gradeGlow: 'rgba(125, 211, 252, 0.85)' },
-    D: { name: 'GRED D • MEMUASKAN', primary: '#facc15', secondary: '#ca8a04', accent: '#fef08a', glow: 'rgba(250, 204, 21, 0.8)', bg1: 'rgba(78, 56, 9, 0.96)', bg2: 'rgba(20, 14, 4, 0.98)', gradeColor: '#facc15', gradeGlow: 'rgba(250, 204, 21, 0.85)' },
-    E: { name: 'GRED E • PASS', primary: '#fb923c', secondary: '#ea580c', accent: '#fed7aa', glow: 'rgba(251, 146, 60, 0.8)', bg1: 'rgba(82, 34, 11, 0.96)', bg2: 'rgba(22, 9, 4, 0.98)', gradeColor: '#fb923c', gradeGlow: 'rgba(251, 146, 60, 0.85)' },
-    F: { name: 'GRED F • FAIL', primary: '#f87171', secondary: '#dc2626', accent: '#fecaca', glow: 'rgba(248, 113, 113, 0.85)', bg1: 'rgba(84, 15, 24, 0.96)', bg2: 'rgba(22, 5, 8, 0.98)', gradeColor: '#f87171', gradeGlow: 'rgba(248, 113, 113, 0.9)' }
-  };
-
-  let activeTheme = BLUE_GAMING_THEME;
-
-  function applyTheme(t) {
-    activeTheme = t;
-    const r = document.documentElement;
-    r.style.setProperty('--primary', t.primary);
-    r.style.setProperty('--secondary', t.secondary);
-    r.style.setProperty('--accent', t.accent);
-    r.style.setProperty('--glow', t.glow);
-    r.style.setProperty('--bg1', t.bg1);
-    r.style.setProperty('--bg2', t.bg2);
-    r.style.setProperty('--grade-color', t.gradeColor);
-    r.style.setProperty('--grade-glow', t.gradeGlow);
+  function clearAllTimers() {
+    if (suspenseTimer) { clearTimeout(suspenseTimer); suspenseTimer = null; }
+    if (autoHideTimer) { clearTimeout(autoHideTimer); autoHideTimer = null; }
+    if (fadeTimer) { clearTimeout(fadeTimer); fadeTimer = null; }
   }
 
-  function divRankNote(num) {
-    if (num === null) return '-';
-    if (num <= 2) return 'PADU KERAS';
-    if (num <= 5) return 'PADU';
-    if (num <= 7) return 'SEDERHANA';
-    return 'NUB / AWAL';
+  function armAutoHide(sec) {
+    const s = Number(sec) || 0;
+    if (s <= 0) return;
+    autoHideTimer = setTimeout(() => {
+      const el = document.querySelector('.logo-pill, .result-box');
+      if (el) el.classList.add('out');
+      fadeTimer = setTimeout(() => {
+        document.getElementById('stage').innerHTML = '';
+      }, 220);
+    }, s * 1000);
+  }
+
+  function svgLogo(kind) {
+    if (kind === 'AI') {
+      return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="9.5" cy="12" r="1.5"/><circle cx="14.5" cy="12" r="1.5"/><path d="M12 2v3"/></svg>`;
+    }
+    if (kind === 'PVP') {
+      return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/></svg>`;
+    }
+    if (kind === 'SQ') {
+      return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 3l8 4v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/></svg>`;
+    }
+    return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9"/></svg>`;
+  }
+
+  function showFinalResult(payload) {
+    const rank = payload.rank || 'D';
+    const color = RANK_COLOR[rank] || '#00f2fe';
+    document.documentElement.style.setProperty('--rank-c', color);
+
+    document.getElementById('stage').innerHTML = `
+      <div class="result-box">
+        <div class="res-top">
+          <div class="rank-badge">${rank}</div>
+          <div class="res-info">
+            <div class="res-score">${payload.score}/100 • RANK ${rank}</div>
+            <div class="res-tag">${payload.rankLabel || ''}</div>
+          </div>
+        </div>
+        <div class="res-reason">${payload.reason || ''}</div>
+      </div>
+    `;
+    // Keputusan kekal sampai tekan RESET (kecuali user set resultHideSec > 0)
+    armAutoHide(payload.resultHideSec);
   }
 
   function renderPayload(payload) {
@@ -131,68 +324,71 @@
     if (payload.ts && payload.ts === lastSeenTs) return;
     if (payload.ts) lastSeenTs = payload.ts;
 
+    clearAllTimers();
+    const stage = document.getElementById('stage');
+
     if (payload.step === 'RESET') {
-      applyTheme(BLUE_GAMING_THEME);
-      document.getElementById('stage').innerHTML = '';
+      stage.innerHTML = '';
       return;
     }
 
-    if (payload.step === 'RESULT' && GRADE_THEMES[payload.grade]) {
-      applyTheme(GRADE_THEMES[payload.grade]);
-    } else {
-      applyTheme(BLUE_GAMING_THEME);
-    }
-
     const s = payload.state || {};
-    const aiText = s.divAI ? `DIV ${s.divAI}` : '-';
-    const pvpText = s.divPVP ? `DIV ${s.divPVP}` : '-';
-    const sqText = s.sq || '-';
-    const sultanText = s.sultan !== null && s.sultan !== undefined ? `${s.sultan} ★` : '-';
-
-    let mainHtml = '';
-    let headerLabel = 'REVIEW SQUAD';
+    const stepHideSec = Number(payload.stepHideSec) || 0;
 
     if (payload.step === 'AI') {
-      headerLabel = 'DIVISION AI';
-      mainHtml = `<div class="step-focus"><div><div class="step-sub">TAHAP DIVISION AI</div><div class="step-big">DIV AI ${s.divAI}</div></div><div class="step-badge-right">${divRankNote(s.divAI)}</div></div>`;
+      stage.innerHTML = `
+        <div class="logo-pill">
+          <div class="icon-ring">${svgLogo('AI')}</div>
+          <div class="logo-texts">
+            <span class="logo-kicker">AI LOGO</span>
+            <span class="logo-main">DIV ${s.divAI} AI</span>
+          </div>
+        </div>`;
+      armAutoHide(stepHideSec);
     } else if (payload.step === 'PVP') {
-      headerLabel = 'DIVISION PVP';
-      mainHtml = `<div class="step-focus"><div><div class="step-sub">TAHAP DIVISION PVP</div><div class="step-big">DIV PVP ${s.divPVP}</div></div><div class="step-badge-right">${divRankNote(s.divPVP)}</div></div>`;
+      stage.innerHTML = `
+        <div class="logo-pill">
+          <div class="icon-ring">${svgLogo('PVP')}</div>
+          <div class="logo-texts">
+            <span class="logo-kicker">PVP LOGO</span>
+            <span class="logo-main">DIV ${s.divPVP} PVP</span>
+          </div>
+        </div>`;
+      armAutoHide(stepHideSec);
     } else if (payload.step === 'SQ') {
-      headerLabel = 'SUSUNAN SQ';
-      const note = s.sq === 'GOOD' ? 'SUSUNAN PADU' : 'SUSUNAN PERLU ADJUST';
-      mainHtml = `<div class="step-focus"><div><div class="step-sub">PENILAIAN SUSUNAN</div><div class="step-big">${s.sq}</div></div><div class="step-badge-right">${note}</div></div>`;
+      stage.innerHTML = `
+        <div class="logo-pill">
+          <div class="icon-ring">${svgLogo('SQ')}</div>
+          <div class="logo-texts">
+            <span class="logo-kicker">SUSUNAN</span>
+            <span class="logo-main">${s.sq}</span>
+          </div>
+        </div>`;
+      armAutoHide(stepHideSec);
     } else if (payload.step === 'SULTAN') {
-      headerLabel = 'STATUS SULTAN';
-      const starsDisplay = s.sultan === 0 ? '0 ★ (FREE)' : `${'★'.repeat(s.sultan)} (${s.sultan}/5)`;
-      const badgeLabel = s.sultan === 0 ? 'NO SULTAN' : `SULTAN ${s.sultan} ★`;
-      mainHtml = `<div class="step-focus"><div><div class="step-sub">KEKAYAAN SQUAD</div><div class="step-big">${starsDisplay}</div></div><div class="step-badge-right">${badgeLabel}</div></div>`;
+      const starTxt = s.sultan === 0 ? '0 ★' : `${'★'.repeat(s.sultan)} (${s.sultan})`;
+      stage.innerHTML = `
+        <div class="logo-pill">
+          <div class="icon-ring">${svgLogo('SULTAN')}</div>
+          <div class="logo-texts">
+            <span class="logo-kicker">SULTAN</span>
+            <span class="logo-main">${starTxt}</span>
+          </div>
+        </div>`;
+      armAutoHide(stepHideSec);
     } else if (payload.step === 'RESULT') {
-      headerLabel = 'KEPUTUSAN SQUAD';
-      mainHtml = `<div class="result-box"><div><div class="step-sub">MARKAH KESELURUHAN</div><div class="score-num">${payload.score}<span style="font-size:24px;">/100</span></div></div><div class="grade-box"><div class="grade-letter">GRED ${payload.grade}</div><div class="grade-desc">${payload.gradeLabel}</div></div></div>`;
+      const waitMs = Math.max(400, (Number(payload.suspenseSec) || 2) * 1000);
+      stage.innerHTML = `
+        <div class="suspense-box">
+          <div class="suspense-title">MENILAI RANK SQUAD...</div>
+          <div class="suspense-q">? ? ?</div>
+          <div class="bar-track"><div class="bar-fill"></div></div>
+        </div>`;
+      suspenseTimer = setTimeout(() => {
+        showFinalResult(payload);
+      }, waitMs);
     }
-
-    document.getElementById('stage').innerHTML = `
-      <div class="card-shell">
-        <div class="card-inner">
-          <div class="grid-bg"></div>
-          <div class="header-row">
-            <span class="tag-title">${headerLabel}</span>
-            <span class="mode-pill">${activeTheme.name}</span>
-          </div>
-          ${mainHtml}
-          <div class="chips-bar">
-            <div class="chip"><div class="chip-k">DIV AI</div><div class="chip-v">${aiText}</div></div>
-            <div class="chip"><div class="chip-k">DIV PVP</div><div class="chip-v">${pvpText}</div></div>
-            <div class="chip"><div class="chip-k">SUSUNAN</div><div class="chip-v">${sqText}</div></div>
-            <div class="chip"><div class="chip-k">SULTAN</div><div class="chip-v">${sultanText}</div></div>
-          </div>
-        </div>
-      </div>
-    `;
   }
-
-  applyTheme(BLUE_GAMING_THEME);
 
   let peer = null;
   function startHostPeer() {

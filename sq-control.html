@@ -29,11 +29,18 @@
   .sultan-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }
   .sultan-btn { padding: 10px 4px; font-family: 'Orbitron', sans-serif; font-size: 13px; background: #1e293b; color: #e2e8f0; border: 1px solid rgba(250, 204, 21, 0.25); }
   .sultan-btn.active { background: linear-gradient(135deg, #eab308, #fde047); color: #1c1400; border-color: #fef08a; box-shadow: 0 0 14px rgba(250, 204, 21, 0.65); }
-  .preview-box { background: rgba(4, 8, 18, 0.85); border: 1px dashed rgba(56, 189, 248, 0.45); border-radius: 10px; padding: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
-  .preview-score { font-family: 'Orbitron', sans-serif; font-size: 26px; font-weight: 900; color: #38bdf8; }
-  .preview-grade { font-family: 'Chakra Petch', sans-serif; font-size: 18px; font-weight: 700; color: #facc15; }
+  input[type="text"], input[type="number"] {
+    width: 100%; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    background: rgba(5, 12, 28, 0.9); color: #ffffff;
+    font-size: 14px; font-weight: 700; outline: none;
+  }
+  .time-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .preview-box { background: rgba(4, 8, 18, 0.85); border: 1px dashed rgba(56, 189, 248, 0.45); border-radius: 10px; padding: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .preview-score { font-family: 'Orbitron', sans-serif; font-size: 24px; font-weight: 900; color: #38bdf8; }
+  .preview-rank { font-family: 'Chakra Petch', sans-serif; font-size: 17px; font-weight: 700; color: #facc15; }
   .action-row { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
-  .btn-result { padding: 14px; font-family: 'Orbitron', sans-serif; font-size: 16px; letter-spacing: 1px; background: linear-gradient(90deg, #06b6d4, #3b82f6, #8b5cf6); color: #ffffff; box-shadow: 0 0 18px rgba(59, 130, 246, 0.55); }
+  .btn-result { padding: 14px; font-family: 'Orbitron', sans-serif; font-size: 15px; letter-spacing: 1px; background: linear-gradient(90deg, #06b6d4, #3b82f6, #8b5cf6); color: #ffffff; box-shadow: 0 0 18px rgba(59, 130, 246, 0.55); }
   .btn-reset { padding: 14px; font-family: 'Chakra Petch', sans-serif; font-size: 15px; background: transparent; color: #f87171; border: 1px solid #f87171; }
   .btn-reset:hover { background: #ef4444; color: #ffffff; }
   .btn-reconnect { margin-top: 10px; width: 100%; padding: 9px; font-size: 13px; background: #38bdf8; color: #061021; }
@@ -82,14 +89,36 @@
     <div class="sultan-grid" id="sultanGrid"></div>
   </div>
 
-  <div class="preview-box">
-    <div>
-      <div style="font-size:12px;color:#94a3b8;font-weight:700;">ANGGARAN MARKAH</div>
-      <div class="preview-score" id="previewScore">0 / 100</div>
+  <div class="section">
+    <div class="time-row">
+      <div>
+        <div style="font-size:11px;color:#fde047;font-weight:700;margin-bottom:4px;">SUSPENSE (s)</div>
+        <input type="number" id="suspenseSecInput" min="0" max="10" step="0.5" value="2">
+      </div>
+      <div>
+        <div style="font-size:11px;color:#93c5fd;font-weight:700;margin-bottom:4px;">LOGO HILANG (s)</div>
+        <input type="number" id="stepSecInput" min="0" max="30" value="2">
+      </div>
+      <div>
+        <div style="font-size:11px;color:#4ade80;font-weight:700;margin-bottom:4px;">RESULT HILANG (0=RESET)</div>
+        <input type="number" id="resultSecInput" min="0" max="120" value="0">
+      </div>
     </div>
-    <div style="text-align:right;">
-      <div style="font-size:12px;color:#94a3b8;font-weight:700;">KEPUTUSAN</div>
-      <div class="preview-grade" id="previewGrade">-</div>
+
+    <div style="margin-bottom:10px;">
+      <div style="font-size:11px;color:#93c5fd;font-weight:700;margin-bottom:4px;">SEBAB RANK (KOSONG = AUTO IKUT RANK)</div>
+      <input type="text" id="customReasonInput" placeholder="Auto ikut rank jika kosong..." oninput="refreshUI()">
+    </div>
+
+    <div class="preview-box" style="margin-bottom:0;">
+      <div>
+        <div style="font-size:12px;color:#94a3b8;font-weight:700;">ANGGARAN MARKAH</div>
+        <div class="preview-score" id="previewScore">0 / 100</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:12px;color:#94a3b8;font-weight:700;">RANK (F → S)</div>
+        <div class="preview-rank" id="previewRank">-</div>
+      </div>
     </div>
   </div>
 
@@ -120,18 +149,52 @@
     return Math.min(100, Math.max(0, score));
   }
 
-  function getGradeInfo(score) {
-    if (score >= 82) return { grade: 'A', label: 'Cemerlang' };
-    if (score >= 66) return { grade: 'B', label: 'Kepujian' };
-    if (score >= 50) return { grade: 'C', label: 'Baik' };
-    if (score >= 35) return { grade: 'D', label: 'Memuaskan' };
-    if (score >= 20) return { grade: 'E', label: 'Pass' };
-    return { grade: 'F', label: 'FAIL' };
+  function getRankInfo(score) {
+    if (score >= 90) return {
+      rank: 'S',
+      label: 'Kelas Meta Padu',
+      reason: 'Squad sangat padu, pilihan pemain mantap, dan berpotensi besar sapu bersih.'
+    };
+    if (score >= 76) return {
+      rank: 'A',
+      label: 'Padu & Seimbang',
+      reason: 'Barisan kemas dan seimbang di semua posisi—memang sedap pakai.'
+    };
+    if (score >= 62) return {
+      rank: 'B',
+      label: 'Boleh Harap',
+      reason: 'Struktur squad dah elok dan ada ancaman serangan yang jelas.'
+    };
+    if (score >= 48) return {
+      rank: 'C',
+      label: 'Sederhana',
+      reason: 'Cukup untuk main santai, cuma perlu kemaskan lagi beberapa posisi.'
+    };
+    if (score >= 32) return {
+      rank: 'D',
+      label: 'Kurang Serasi',
+      reason: 'Ada beberapa pemain luar posisi dan gandingan tengah/bek kurang ngam.'
+    };
+    if (score >= 16) return {
+      rank: 'E',
+      label: 'Asas Lemah',
+      reason: 'Keseimbangan squad masih goyah bila ditekan lawan.'
+    };
+    return {
+      rank: 'F',
+      label: 'Perlu Rombak',
+      reason: 'Susunan pasukan belum tersusun rapi dan perlu rombakan besar.'
+    };
+  }
+
+  function getActiveReason(rankInfo) {
+    const custom = document.getElementById('customReasonInput').value.trim();
+    return custom || rankInfo.reason;
   }
 
   function sendEvent(stepType) {
     const score = calcScore();
-    const gradeInfo = getGradeInfo(score);
+    const rankInfo = getRankInfo(score);
 
     const payload = {
       type: 'SQ_EVENT',
@@ -139,8 +202,12 @@
       step: stepType,
       state: { ...dataState },
       score: score,
-      grade: gradeInfo.grade,
-      gradeLabel: gradeInfo.label
+      rank: rankInfo.rank,
+      rankLabel: rankInfo.label,
+      reason: getActiveReason(rankInfo),
+      suspenseSec: Number(document.getElementById('suspenseSecInput').value) || 0,
+      stepHideSec: Number(document.getElementById('stepSecInput').value) || 0,
+      resultHideSec: Number(document.getElementById('resultSecInput').value) || 0
     };
 
     lastPayload = payload;
@@ -200,6 +267,7 @@
 
   function resetAll() {
     dataState = { divAI: null, divPVP: null, sq: null, sultan: null };
+    document.getElementById('customReasonInput').value = '';
     refreshUI();
     sendEvent('RESET');
   }
@@ -217,9 +285,9 @@
     document.getElementById('sultanValLabel').textContent = dataState.sultan !== null ? `SULTAN ${dataState.sultan}/5` : 'SULTAN: -';
 
     const score = calcScore();
-    const g = getGradeInfo(score);
+    const r = getRankInfo(score);
     document.getElementById('previewScore').textContent = `${score} / 100`;
-    document.getElementById('previewGrade').textContent = `${g.grade} (${g.label})`;
+    document.getElementById('previewRank').textContent = `RANK ${r.rank} (${r.label})`;
   }
 
   function initPeer() {
