@@ -8,24 +8,25 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Rajdhani', sans-serif; }
   body { background: #070b17; color: #ffffff; padding: 20px; display: flex; justify-content: center; min-height: 100vh; }
-  .panel { width: 100%; max-width: 560px; background: linear-gradient(150deg, #0e172a, #162447); border: 2px solid #38bdf8; border-radius: 16px; padding: 20px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55); align-self: flex-start; }
+  .panel { width: 100%; max-width: 580px; background: linear-gradient(150deg, #0e172a, #162447); border: 2px solid #38bdf8; border-radius: 16px; padding: 20px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55); align-self: flex-start; }
   .top-bar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid rgba(56, 189, 248, 0.3); }
   .top-bar h1 { font-family: 'Chakra Petch', sans-serif; font-size: 21px; color: #38bdf8; letter-spacing: 1px; }
   .status { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #f87171; }
   .status.ok { background: rgba(34, 197, 94, 0.2); color: #4ade80; border-color: #4ade80; }
-  .section { background: rgba(7, 12, 24, 0.65); border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .section { background: rgba(7, 12, 24, 0.65); border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 12px; padding: 12px 14px; margin-bottom: 13px; }
   .sec-label { font-family: 'Chakra Petch', sans-serif; font-size: 14px; font-weight: 700; color: #93c5fd; letter-spacing: 1px; margin-bottom: 10px; display: flex; justify-content: space-between; }
   .sec-label span { color: #facc15; font-family: 'Orbitron', sans-serif; font-size: 12px; }
+  .cs-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 8px; }
+  .cs-presets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .cs-pre-btn { padding: 7px 4px; font-family: 'Orbitron', sans-serif; font-size: 11px; background: #1e293b; color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.3); }
+  .btn-cs-send { padding: 8px 14px; font-family: 'Orbitron', sans-serif; font-size: 12px; background: #0284c7; color: #ffffff; }
   .div-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .grade-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   button { border: none; border-radius: 8px; cursor: pointer; font-weight: 800; transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease; }
   button:active { transform: scale(0.94); }
-  .div-btn { padding: 9px 4px; font-family: 'Orbitron', sans-serif; font-size: 14px; background: #1e293b; color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
-  .div-btn:hover { border-color: #38bdf8; color: #ffffff; }
-  .div-btn.active { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #061021; border-color: #bae6fd; box-shadow: 0 0 12px rgba(56, 189, 248, 0.65); }
-  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .sq-btn { padding: 11px; font-family: 'Orbitron', sans-serif; font-size: 16px; background: #1e293b; color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
-  .sq-btn.good.active { background: linear-gradient(135deg, #16a34a, #4ade80); color: #051b0d; border-color: #bbf7d0; box-shadow: 0 0 14px rgba(74, 222, 128, 0.6); }
-  .sq-btn.bad.active { background: linear-gradient(135deg, #dc2626, #f87171); color: #ffffff; border-color: #fecaca; box-shadow: 0 0 14px rgba(248, 113, 113, 0.6); }
+  .div-btn, .grade-btn { padding: 9px 4px; font-family: 'Orbitron', sans-serif; font-size: 14px; background: #1e293b; color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+  .div-btn:hover, .grade-btn:hover { border-color: #38bdf8; color: #ffffff; }
+  .div-btn.active, .grade-btn.active { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #061021; border-color: #bae6fd; box-shadow: 0 0 12px rgba(56, 189, 248, 0.65); }
   .sultan-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }
   .sultan-btn { padding: 10px 4px; font-family: 'Orbitron', sans-serif; font-size: 13px; background: #1e293b; color: #e2e8f0; border: 1px solid rgba(250, 204, 21, 0.25); }
   .sultan-btn.active { background: linear-gradient(135deg, #eab308, #fde047); color: #1c1400; border-color: #fef08a; box-shadow: 0 0 14px rgba(250, 204, 21, 0.65); }
@@ -36,7 +37,8 @@
     font-size: 14px; font-weight: 700; outline: none;
   }
   .time-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-  .preview-box { background: rgba(4, 8, 18, 0.85); border: 1px dashed rgba(56, 189, 248, 0.45); border-radius: 10px; padding: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .ai-comment-box { background: rgba(2, 6, 16, 0.9); border: 1px solid rgba(0, 242, 254, 0.35); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #bae6fd; line-height: 1.35; margin-bottom: 10px; }
+  .preview-box { background: rgba(4, 8, 18, 0.85); border: 1px dashed rgba(56, 189, 248, 0.45); border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .preview-score { font-family: 'Orbitron', sans-serif; font-size: 24px; font-weight: 900; color: #38bdf8; }
   .preview-rank { font-family: 'Chakra Petch', sans-serif; font-size: 17px; font-weight: 700; color: #facc15; }
   .action-row { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
@@ -56,7 +58,25 @@
 
   <div class="section">
     <div class="sec-label">
-      <span>DIVISION AI (10 NUB → 1 PADU)</span>
+      <span>COLLECTIVE STRENGTH (3100 → 3300+)</span>
+      <span id="csValLabel">CS: -</span>
+    </div>
+    <div class="cs-row">
+      <input type="number" id="csInput" placeholder="Cth: 3199 atau 3300" oninput="onCsChange()">
+      <button class="btn-cs-send" onclick="sendCsLogo()">HANTAR CS</button>
+    </div>
+    <div class="cs-presets">
+      <button class="cs-pre-btn" onclick="setPresetCs(3050)">3050</button>
+      <button class="cs-pre-btn" onclick="setPresetCs(3100)">3100</button>
+      <button class="cs-pre-btn" onclick="setPresetCs(3180)">3180</button>
+      <button class="cs-pre-btn" onclick="setPresetCs(3250)">3250</button>
+      <button class="cs-pre-btn" onclick="setPresetCs(3300)">3300+</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-label">
+      <span>DIVISION AI (10 → 1)</span>
       <span id="aiValLabel">DIV AI: -</span>
     </div>
     <div class="div-grid" id="aiGrid"></div>
@@ -64,7 +84,7 @@
 
   <div class="section">
     <div class="sec-label">
-      <span>DIVISION PVP (10 NUB → 1 PADU)</span>
+      <span>DIVISION PVP (10 → 1)</span>
       <span id="pvpValLabel">DIV PVP: -</span>
     </div>
     <div class="div-grid" id="pvpGrid"></div>
@@ -72,13 +92,26 @@
 
   <div class="section">
     <div class="sec-label">
-      <span>SUSUNAN SQ</span>
+      <span>SUSUNAN SQ (GRED A–D)</span>
       <span id="sqValLabel">SUSUNAN: -</span>
     </div>
-    <div class="two-col">
-      <button class="sq-btn good" id="btnGood" onclick="selectSQ('GOOD')">GOOD (PADU)</button>
-      <button class="sq-btn bad" id="btnBad" onclick="selectSQ('BAD')">BAD (TAK PADU)</button>
+    <div class="grade-grid" id="sqGrid"></div>
+  </div>
+
+  <div class="section">
+    <div class="sec-label">
+      <span>BADGES (GRED A–D)</span>
+      <span id="badgesValLabel">BADGES: -</span>
     </div>
+    <div class="grade-grid" id="badgesGrid"></div>
+  </div>
+
+  <div class="section">
+    <div class="sec-label">
+      <span>FAV PLAYER (GRED A–D)</span>
+      <span id="favValLabel">FAV: -</span>
+    </div>
+    <div class="grade-grid" id="favGrid"></div>
   </div>
 
   <div class="section">
@@ -105,14 +138,12 @@
       </div>
     </div>
 
-    <div style="margin-bottom:10px;">
-      <div style="font-size:11px;color:#93c5fd;font-weight:700;margin-bottom:4px;">SEBAB RANK (KOSONG = AUTO IKUT RANK)</div>
-      <input type="text" id="customReasonInput" placeholder="Auto ikut rank jika kosong..." oninput="refreshUI()">
-    </div>
+    <div style="font-size:11px;color:#00f2fe;font-weight:800;margin-bottom:4px;">KOMEN AI (IKUT DATA YANG DIMASUKKAN)</div>
+    <div class="ai-comment-box" id="aiCommentPreview">-</div>
 
-    <div class="preview-box" style="margin-bottom:0;">
+    <div class="preview-box">
       <div>
-        <div style="font-size:12px;color:#94a3b8;font-weight:700;">ANGGARAN MARKAH</div>
+        <div style="font-size:12px;color:#94a3b8;font-weight:700;">MARKAH</div>
         <div class="preview-score" id="previewScore">0 / 100</div>
       </div>
       <div style="text-align:right;">
@@ -137,64 +168,110 @@
   let lastPayload = null;
 
   const divOrder = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
-  let dataState = { divAI: null, divPVP: null, sq: null, sultan: null };
+  const grades = ['A', 'B', 'C', 'D'];
+  let dataState = { cs: null, divAI: null, divPVP: null, sq: null, badges: null, fav: null, sultan: null };
+
+  const GRADE_MULT = { A: 1.0, B: 0.72, C: 0.42, D: 0.15 };
+
+  function calcCsPoints(csVal) {
+    if (csVal === null || csVal === undefined || csVal === '' || isNaN(csVal)) return 0;
+    const n = Number(csVal);
+    if (n >= 3300) return 20;
+    if (n >= 3240) return 17;
+    if (n >= 3170) return 14;
+    if (n >= 3100) return 10;
+    return 5;
+  }
 
   function calcScore() {
     let score = 0;
-    if (dataState.divAI !== null) score += Math.round(((11 - dataState.divAI) / 10) * 20);
-    if (dataState.divPVP !== null) score += Math.round(((11 - dataState.divPVP) / 10) * 30);
-    if (dataState.sq === 'GOOD') score += 25;
-    else if (dataState.sq === 'BAD') score += 6;
-    if (dataState.sultan !== null) score += dataState.sultan * 5;
+    score += calcCsPoints(dataState.cs);
+    if (dataState.divAI !== null) score += Math.round(((11 - dataState.divAI) / 10) * 15);
+    if (dataState.divPVP !== null) score += Math.round(((11 - dataState.divPVP) / 10) * 25);
+    if (dataState.sq) score += Math.round((GRADE_MULT[dataState.sq] || 0) * 15);
+    if (dataState.badges) score += Math.round((GRADE_MULT[dataState.badges] || 0) * 10);
+    if (dataState.fav) score += Math.round((GRADE_MULT[dataState.fav] || 0) * 10);
+    if (dataState.sultan !== null) score += dataState.sultan;
     return Math.min(100, Math.max(0, score));
   }
 
-  function getRankInfo(score) {
-    if (score >= 90) return {
-      rank: 'S',
-      label: 'Kelas Meta Padu',
-      reason: 'Squad sangat padu, pilihan pemain mantap, dan berpotensi besar sapu bersih.'
-    };
-    if (score >= 76) return {
-      rank: 'A',
-      label: 'Padu & Seimbang',
-      reason: 'Barisan kemas dan seimbang di semua posisi—memang sedap pakai.'
-    };
-    if (score >= 62) return {
-      rank: 'B',
-      label: 'Boleh Harap',
-      reason: 'Struktur squad dah elok dan ada ancaman serangan yang jelas.'
-    };
-    if (score >= 48) return {
-      rank: 'C',
-      label: 'Sederhana',
-      reason: 'Cukup untuk main santai, cuma perlu kemaskan lagi beberapa posisi.'
-    };
-    if (score >= 32) return {
-      rank: 'D',
-      label: 'Kurang Serasi',
-      reason: 'Ada beberapa pemain luar posisi dan gandingan tengah/bek kurang ngam.'
-    };
-    if (score >= 16) return {
-      rank: 'E',
-      label: 'Asas Lemah',
-      reason: 'Keseimbangan squad masih goyah bila ditekan lawan.'
-    };
-    return {
-      rank: 'F',
-      label: 'Perlu Rombak',
-      reason: 'Susunan pasukan belum tersusun rapi dan perlu rombakan besar.'
-    };
+  function getRankLabel(score) {
+    if (score >= 90) return { rank: 'S', label: 'Kelas Meta Padu' };
+    if (score >= 76) return { rank: 'A', label: 'Padu & Seimbang' };
+    if (score >= 62) return { rank: 'B', label: 'Boleh Harap' };
+    if (score >= 48) return { rank: 'C', label: 'Sederhana' };
+    if (score >= 32) return { rank: 'D', label: 'Kurang Serasi' };
+    if (score >= 16) return { rank: 'E', label: 'Asas Lemah' };
+    return { rank: 'F', label: 'Perlu Rombak' };
   }
 
-  function getActiveReason(rankInfo) {
-    const custom = document.getElementById('customReasonInput').value.trim();
-    return custom || rankInfo.reason;
+  function buildAiComment() {
+    const parts = [];
+
+    if (dataState.cs !== null && dataState.cs !== '' && !isNaN(dataState.cs)) {
+      const n = Number(dataState.cs);
+      if (n >= 3300) parts.push(`CS ${n} padu tahap puncak (3300+)`);
+      else if (n >= 3170) parts.push(`CS ${n} mantap melepasi paras 3100`);
+      else if (n >= 3100) parts.push(`CS ${n} melepasi paras mula 3100`);
+      else parts.push(`CS ${n} masih bawah paras mula 3100`);
+    }
+
+    if (dataState.divPVP !== null || dataState.divAI !== null) {
+      const divBits = [];
+      if (dataState.divPVP !== null) {
+        divBits.push(dataState.divPVP <= 2 ? `PVP Div ${dataState.divPVP} tinggi` : dataState.divPVP <= 5 ? `PVP Div ${dataState.divPVP} elok` : `PVP Div ${dataState.divPVP} asas`);
+      }
+      if (dataState.divAI !== null) {
+        divBits.push(dataState.divAI <= 2 ? `AI Div ${dataState.divAI} padu` : dataState.divAI <= 5 ? `AI Div ${dataState.divAI} kemas` : `AI Div ${dataState.divAI} santai`);
+      }
+      parts.push(divBits.join(' & '));
+    }
+
+    if (dataState.sq) {
+      const sqMap = {
+        A: 'susunan squad gred A sangat ngam',
+        B: 'susunan squad gred B cukup kemas',
+        C: 'susunan squad gred C perlu kemas sikit posisi',
+        D: 'susunan squad gred D kurang serasi / banyak lubang'
+      };
+      parts.push(sqMap[dataState.sq]);
+    }
+
+    if (dataState.badges) {
+      const bMap = {
+        A: 'badges gred A padu',
+        B: 'badges gred B elok',
+        C: 'badges gred C biasa',
+        D: 'badges gred D masih kurang'
+      };
+      parts.push(bMap[dataState.badges]);
+    }
+
+    if (dataState.fav) {
+      const fMap = {
+        A: 'fav player gred A memang mantap',
+        B: 'fav player gred B sedap pakai',
+        C: 'fav player gred C biasa saja',
+        D: 'fav player gred D perlu upgrade'
+      };
+      parts.push(fMap[dataState.fav]);
+    }
+
+    if (dataState.sultan !== null) {
+      if (dataState.sultan >= 4) parts.push(`status sultan ${dataState.sultan}★ tebal`);
+      else if (dataState.sultan >= 2) parts.push(`sultan ${dataState.sultan}★ sederhana`);
+      else parts.push(`sultan ${dataState.sultan}★ gaya jimat/F2P`);
+    }
+
+    if (parts.length === 0) return 'Masukkan CS, Div AI/PVP, atau gred untuk AI susun komen.';
+    const sentence = parts.join(', ');
+    return sentence.charAt(0).toUpperCase() + sentence.slice(1) + '.';
   }
 
   function sendEvent(stepType) {
     const score = calcScore();
-    const rankInfo = getRankInfo(score);
+    const rankInfo = getRankLabel(score);
+    const aiComment = buildAiComment();
 
     const payload = {
       type: 'SQ_EVENT',
@@ -204,7 +281,7 @@
       score: score,
       rank: rankInfo.rank,
       rankLabel: rankInfo.label,
-      reason: getActiveReason(rankInfo),
+      reason: aiComment,
       suspenseSec: Number(document.getElementById('suspenseSecInput').value) || 0,
       stepHideSec: Number(document.getElementById('stepSecInput').value) || 0,
       resultHideSec: Number(document.getElementById('resultSecInput').value) || 0
@@ -220,6 +297,24 @@
     }
   }
 
+  function onCsChange() {
+    const v = document.getElementById('csInput').value.trim();
+    dataState.cs = v === '' ? null : Number(v);
+    refreshUI();
+  }
+
+  function setPresetCs(val) {
+    document.getElementById('csInput').value = val;
+    dataState.cs = Number(val);
+    refreshUI();
+    sendEvent('CS');
+  }
+
+  function sendCsLogo() {
+    onCsChange();
+    sendEvent('CS');
+  }
+
   function buildDivButtons(containerId, fieldName, stepName) {
     const grid = document.getElementById(containerId);
     grid.innerHTML = '';
@@ -230,6 +325,23 @@
       btn.dataset.val = num;
       btn.onclick = () => {
         dataState[fieldName] = num;
+        refreshUI();
+        sendEvent(stepName);
+      };
+      grid.appendChild(btn);
+    });
+  }
+
+  function buildGradeButtons(containerId, fieldName, stepName) {
+    const grid = document.getElementById(containerId);
+    grid.innerHTML = '';
+    grades.forEach(g => {
+      const btn = document.createElement('button');
+      btn.className = 'grade-btn';
+      btn.textContent = g;
+      btn.dataset.val = g;
+      btn.onclick = () => {
+        dataState[fieldName] = g;
         refreshUI();
         sendEvent(stepName);
       };
@@ -254,20 +366,15 @@
     }
   }
 
-  function selectSQ(val) {
-    dataState.sq = val;
-    refreshUI();
-    sendEvent('SQ');
-  }
-
   function triggerResult() {
+    onCsChange();
     refreshUI();
     sendEvent('RESULT');
   }
 
   function resetAll() {
-    dataState = { divAI: null, divPVP: null, sq: null, sultan: null };
-    document.getElementById('customReasonInput').value = '';
+    dataState = { cs: null, divAI: null, divPVP: null, sq: null, badges: null, fav: null, sultan: null };
+    document.getElementById('csInput').value = '';
     refreshUI();
     sendEvent('RESET');
   }
@@ -275,17 +382,23 @@
   function refreshUI() {
     document.querySelectorAll('#aiGrid .div-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.val) === dataState.divAI));
     document.querySelectorAll('#pvpGrid .div-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.val) === dataState.divPVP));
-    document.getElementById('btnGood').classList.toggle('active', dataState.sq === 'GOOD');
-    document.getElementById('btnBad').classList.toggle('active', dataState.sq === 'BAD');
+    document.querySelectorAll('#sqGrid .grade-btn').forEach(b => b.classList.toggle('active', b.dataset.val === dataState.sq));
+    document.querySelectorAll('#badgesGrid .grade-btn').forEach(b => b.classList.toggle('active', b.dataset.val === dataState.badges));
+    document.querySelectorAll('#favGrid .grade-btn').forEach(b => b.classList.toggle('active', b.dataset.val === dataState.fav));
     document.querySelectorAll('#sultanGrid .sultan-btn').forEach(b => b.classList.toggle('active', dataState.sultan !== null && Number(b.dataset.val) === dataState.sultan));
 
+    const hasCs = dataState.cs !== null && dataState.cs !== '' && !isNaN(dataState.cs);
+    document.getElementById('csValLabel').textContent = hasCs ? `CS ${dataState.cs} (+${calcCsPoints(dataState.cs)})` : 'CS: -';
     document.getElementById('aiValLabel').textContent = dataState.divAI ? `DIV AI ${dataState.divAI}` : 'DIV AI: -';
     document.getElementById('pvpValLabel').textContent = dataState.divPVP ? `DIV PVP ${dataState.divPVP}` : 'DIV PVP: -';
     document.getElementById('sqValLabel').textContent = dataState.sq ? `SUSUNAN: ${dataState.sq}` : 'SUSUNAN: -';
+    document.getElementById('badgesValLabel').textContent = dataState.badges ? `BADGES: ${dataState.badges}` : 'BADGES: -';
+    document.getElementById('favValLabel').textContent = dataState.fav ? `FAV: ${dataState.fav}` : 'FAV: -';
     document.getElementById('sultanValLabel').textContent = dataState.sultan !== null ? `SULTAN ${dataState.sultan}/5` : 'SULTAN: -';
 
     const score = calcScore();
-    const r = getRankInfo(score);
+    const r = getRankLabel(score);
+    document.getElementById('aiCommentPreview').textContent = buildAiComment();
     document.getElementById('previewScore').textContent = `${score} / 100`;
     document.getElementById('previewRank').textContent = `RANK ${r.rank} (${r.label})`;
   }
@@ -337,6 +450,9 @@
 
   buildDivButtons('aiGrid', 'divAI', 'AI');
   buildDivButtons('pvpGrid', 'divPVP', 'PVP');
+  buildGradeButtons('sqGrid', 'sq', 'SQ');
+  buildGradeButtons('badgesGrid', 'badges', 'BADGES');
+  buildGradeButtons('favGrid', 'fav', 'FAV');
   buildSultanButtons();
   refreshUI();
   initPeer();
