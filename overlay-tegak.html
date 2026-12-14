@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Overlay Tegak Live</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Orbitron:wght@700;900&family=Rajdhani:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neon: #00f2fe;
+    --blue-mid: #0066ff;
+    --glow: rgba(0, 242, 254, 0.75);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: transparent;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center; /* Duduk tepat di tengah ruang antara cam atas & gameplay bawah */
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  /* Jalur memanjang di tengah live tegak */
+  .tegak-bar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(8, 28, 72, 0.96), rgba(3, 10, 26, 0.98), rgba(8, 28, 72, 0.96));
+    border: 1.5px solid var(--neon);
+    box-shadow: 0 0 18px rgba(0, 242, 254, 0.55), inset 0 0 12px rgba(0, 102, 255, 0.35);
+    color: #ffffff;
+    overflow: hidden;
+    animation: popInTegak 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards,
+               idleFloatTegak 3.2s ease-in-out 0.45s infinite,
+               neonPulseTegak 2.6s ease-in-out infinite;
+  }
+
+  .tegak-bar.hidden {
+    display: none;
+  }
+
+  /* Cahaya menyapu merentasi bar tengah */
+  .tegak-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 42%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+    transform: skewX(-24deg);
+    animation: sweepTegak 3.6s infinite ease-in-out;
+    pointer-events: none;
+  }
+
+  .tegak-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: var(--neon);
+    padding-right: 8px;
+    border-right: 1px solid rgba(0, 242, 254, 0.38);
+    flex-shrink: 0;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--neon);
+    box-shadow: 0 0 10px var(--neon);
+    animation: dotBlink 1.3s infinite;
+  }
+
+  .items-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pill-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(2, 10, 28, 0.84);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    animation: pillEnter 0.35s ease-out backwards, pillBob 3.6s ease-in-out 0.35s infinite;
+  }
+
+  .pill-item.spesial {
+    border-color: rgba(250, 204, 21, 0.78);
+    background: linear-gradient(90deg, rgba(14, 38, 92, 0.92), rgba(45, 36, 8, 0.75));
+    animation: pillEnter 0.35s ease-out backwards, spesialPulse 2.4s ease-in-out 0.35s infinite;
+  }
+
+  .p-price {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 900;
+    color: #031024;
+    background: linear-gradient(135deg, #00f2fe, #38bdf8);
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .pill-item.spesial .p-price {
+    background: linear-gradient(135deg, #facc15, #fde047);
+  }
+
+  .p-name {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #f1f5f9;
+    white-space: nowrap;
+  }
+
+  @keyframes popInTegak {
+    0% {
+      opacity: 0;
+      transform: scale(0.84) translateY(-10px);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  @keyframes idleFloatTegak {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2.5px); }
+  }
+
+  @keyframes neonPulseTegak {
+    0%, 100% {
+      box-shadow: 0 0 15px rgba(0, 242, 254, 0.45), inset 0 0 10px rgba(0, 102, 255, 0.3);
+    }
+    50% {
+      box-shadow: 0 0 25px rgba(0, 242, 254, 0.85), inset 0 0 15px rgba(56, 189, 248, 0.55);
+    }
+  }
+
+  @keyframes pillEnter {
+    0% {
+      opacity: 0;
+      transform: translateY(7px) scale(0.94);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes pillBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-1.5px); }
+  }
+
+  @keyframes spesialPulse {
+    0%, 100% {
+      transform: translateY(0);
+      box-shadow: 0 0 6px rgba(250, 204, 21, 0.25);
+    }
+    50% {
+      transform: translateY(-1.5px);
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.68);
+    }
+  }
+
+  @keyframes sweepTegak {
+    0% { left: -120%; }
+    45% { left: 150%; }
+    100% { left: 150%; }
+  }
+
+  @keyframes dotBlink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(0.75); }
+  }
+</style>
+</head>
+<body>
+
+<div class="tegak-bar" id="tegakBar">
+  <div class="tegak-tag">
+    <span class="dot"></span>
+    <span id="barTitle">LIVE MENU</span>
+  </div>
+  <div class="items-wrap" id="itemsWrap"></div>
+</div>
+
+<script>
+  const ROOM_ID = 'ef-overlay-tegak-2026-t9m4';
+  const STORAGE_KEY = 'ef_overlay_tegak_state_v1';
+
+  const DEFAULT_DATA = {
+    showBar: true,
+    title: 'LIVE MENU',
+    items: [
+      { id: 'rev', nama: 'Review', harga: 'RM1', active: true, spesial: false },
+      { id: 'frd', nama: '6 Minit Friendly', harga: 'RM2', active: true, spesial: false },
+      { id: 'bo3', nama: 'BO3 7 Minit', harga: 'RM5', active: true, spesial: false },
+      { id: 'rck', nama: 'Susun Racikan (DM)', harga: 'RM10', active: true, spesial: true }
+    ]
+  };
+
+  function replayAnim(el) {
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = '';
+  }
+
+  function renderTegak(data, animate = true) {
+    const cfg = data || DEFAULT_DATA;
+    const bar = document.getElementById('tegakBar');
+    const activeItems = (cfg.items || []).filter(it => it.active);
+
+    if (!cfg.showBar || activeItems.length === 0) {
+      bar.classList.add('hidden');
+      return;
+    }
+
+    bar.classList.remove('hidden');
+    document.getElementById('barTitle').textContent = cfg.title || 'LIVE MENU';
+
+    document.getElementById('itemsWrap').innerHTML = activeItems.map((it, idx) => `
+      <div class="pill-item ${it.spesial ? 'spesial' : ''}" style="animation-delay: ${(idx * 0.06).toFixed(2)}s, ${(idx * 0.18).toFixed(2)}s;">
+        <span class="p-price">${it.harga}</span>
+        <span class="p-name">${it.nama}</span>
+      </div>
+    `).join('');
+
+    if (animate) replayAnim(bar);
+  }
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    renderTegak(saved ? JSON.parse(saved) : DEFAULT_DATA, true);
+  } catch (e) {
+    renderTegak(DEFAULT_DATA, true);
+  }
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === STORAGE_KEY && e.newValue) {
+      renderTegak(JSON.parse(e.newValue), true);
+    }
+  });
+
+  let peer = null;
+  function startHost() {
+    if (peer && !peer.destroyed) return;
+    peer = new Peer(ROOM_ID);
+
+    peer.on('connection', (conn) => {
+      conn.on('data', (payload) => {
+        if (payload && payload.type === 'TEGAK_UPDATE') {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload.data));
+          renderTegak(payload.data, true);
+        }
+      });
+    });
+
+    peer.on('disconnected', () => {
+      setTimeout(() => {
+        if (peer && !peer.destroyed) peer.reconnect();
+      }, 2000);
+    });
+
+    peer.on('error', () => {
+      peer.destroy();
+      peer = null;
+      setTimeout(startHost, 2500);
+    });
+  }
+
+  startHost();
+</script>
+</body>
+</html>
