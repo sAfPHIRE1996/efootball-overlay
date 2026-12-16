@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Control Queue Atas RGB</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Rajdhani', sans-serif; }
+  body { background: #070913; color: #ffffff; padding: 20px; display: flex; justify-content: center; min-height: 100vh; }
+  .panel { width: 100%; max-width: 600px; background: linear-gradient(155deg, #0d1326, #141d3b); border: 2px solid #c084fc; border-radius: 16px; padding: 20px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6); align-self: flex-start; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.14); }
+  .top h1 { font-family: 'Chakra Petch', sans-serif; font-size: 20px; color: #e9d5ff; letter-spacing: 1px; }
+  .status { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid #f87171; }
+  .status.ok { background: rgba(34,197,94,0.2); color: #4ade80; border-color: #4ade80; }
+  .box { background: rgba(5, 8, 18, 0.7); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .lbl { font-family: 'Chakra Petch', sans-serif; font-size: 13px; color: #d8b4fe; font-weight: 700; }
+  input[type="text"] {
+    width: 100%; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid rgba(192,132,252,0.4);
+    background: rgba(8,13,28,0.92); color: #ffffff;
+    font-size: 14px; font-weight: 700; outline: none;
+  }
+  .add-grid { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; margin-top: 8px; }
+  .q-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: rgba(12, 18, 38, 0.9);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+  }
+  .q-left { display: flex; align-items: center; gap: 8px; }
+  .badge-type { font-family: 'Orbitron', sans-serif; font-size: 10px; padding: 3px 8px; border-radius: 999px; }
+  .badge-type.friendly { background: #00d9f5; color: #041024; }
+  .badge-type.review { background: #e879f9; color: #1a0524; }
+  button { border: none; border-radius: 8px; cursor: pointer; font-weight: 800; transition: transform 0.1s ease; }
+  button:active { transform: scale(0.95); }
+  .btn-frd { padding: 9px 12px; font-family: 'Orbitron', sans-serif; font-size: 11px; background: linear-gradient(135deg, #00f5a0, #00d9f5); color: #041024; }
+  .btn-rev { padding: 9px 12px; font-family: 'Orbitron', sans-serif; font-size: 11px; background: linear-gradient(135deg, #ff6ec7, #c084fc); color: #160624; }
+  .btn-del { padding: 6px 10px; font-family: 'Orbitron', sans-serif; font-size: 11px; background: rgba(239,68,68,0.22); color: #f87171; border: 1px solid #ef4444; }
+  .btn-del:hover { background: #ef4444; color: #ffffff; }
+  .btn-master { padding: 7px 12px; font-family: 'Orbitron', sans-serif; font-size: 11px; }
+  .btn-master.on { background: #22c55e; color: #052e16; }
+  .btn-master.off { background: #ef4444; color: #ffffff; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-next { padding: 12px; font-family: 'Orbitron', sans-serif; font-size: 12px; background: #38bdf8; color: #041024; }
+  .btn-clear { padding: 12px; font-family: 'Chakra Petch', sans-serif; font-size: 14px; background: transparent; color: #f87171; border: 1px solid #f87171; }
+  .btn-recon { margin-top: 10px; width: 100%; padding: 9px; font-size: 13px; background: #c084fc; color: #160624; }
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <div class="top">
+    <h1>CONTROL QUEUE ATAS (RGB)</h1>
+    <span class="status" id="connStatus">MENCARI OVERLAY...</span>
+  </div>
+
+  <div class="box">
+    <div class="row-between">
+      <span class="lbl">PAPARAN QUEUE ATAS</span>
+      <button class="btn-master on" id="masterBtn" onclick="toggleBar()">QUEUE: ON</button>
+    </div>
+    <div class="lbl" style="margin-bottom:5px;">TAJUK KIRI</div>
+    <input type="text" id="titleInput" oninput="onTitleChange()">
+  </div>
+
+  <div class="box">
+    <div class="lbl">MASUKKAN NAMA VIEWER & PILIH JENIS</div>
+    <div class="add-grid">
+      <input type="text" id="viewerName" placeholder="Taip nama viewer..." onkeydown="if(event.key==='Enter') addQueue('FRIENDLY')">
+      <button class="btn-frd" onclick="addQueue('FRIENDLY')">+ FRIENDLY</button>
+      <button class="btn-rev" onclick="addQueue('REVIEW')">+ REVIEW</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="lbl" style="margin-bottom:8px;">SENARAI QUEUE SEMASA</div>
+    <div id="qBox"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn-next" onclick="popFirst()">SIAP / BUANG #1</button>
+    <button class="btn-clear" onclick="clearQueue()">KOSONGKAN SEMUA</button>
+  </div>
+
+  <button class="btn-recon" onclick="connectOverlay()">SAMBUNG SEMULA</button>
+</div>
+
+<script>
+  const ROOM_ID = 'ef-rgb-queue-atas-2026-q2a7';
+  const STORAGE_KEY = 'ef_rgb_queue_atas_v1';
+
+  const DEFAULT_DATA = {
+    showBar: true,
+    title: 'QUEUE',
+    list: []
+  };
+
+  let state = loadState();
+  let peer = null;
+  let conn = null;
+
+  function loadState() {
+    try {
+      const s = localStorage.getItem(STORAGE_KEY);
+      if (s) return JSON.parse(s);
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+
+  function saveLocal() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function render() {
+    const m = document.getElementById('masterBtn');
+    m.textContent = state.showBar ? 'QUEUE: ON' : 'QUEUE: OFF';
+    m.className = `btn-master ${state.showBar ? 'on' : 'off'}`;
+    document.getElementById('titleInput').value = state.title || '';
+
+    const box = document.getElementById('qBox');
+    if (!state.list.length) {
+      box.innerHTML = `<div style="font-size:13px;color:#94a3b8;">Belum ada nama dalam queue.</div>`;
+      return;
+    }
+
+    box.innerHTML = state.list.map((item, idx) => {
+      const isRev = item.jenis === 'REVIEW';
+      return `
+        <div class="q-item">
+          <div class="q-left">
+            <span style="font-family:'Orbitron',sans-serif;font-size:11px;color:#94a3b8;">#${idx + 1}</span>
+            <strong style="font-size:15px;">${escapeHtml(item.nama)}</strong>
+            <span class="badge-type ${isRev ? 'review' : 'friendly'}">${isRev ? 'REVIEW' : 'FRIENDLY'}</span>
+          </div>
+          <button class="btn-del" onclick="removeAt(${idx})">✕</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function toggleBar() {
+    state.showBar = !state.showBar;
+    saveLocal();
+    render();
+    pushState();
+  }
+
+  function onTitleChange() {
+    state.title = document.getElementById('titleInput').value;
+    saveLocal();
+  }
+
+  function addQueue(jenis) {
+    const inp = document.getElementById('viewerName');
+    const nama = inp.value.trim();
+    if (!nama) return;
+    state.list.push({ id: String(Date.now()), nama, jenis });
+    inp.value = '';
+    inp.focus();
+    saveLocal();
+    render();
+    pushState();
+  }
+
+  function removeAt(idx) {
+    state.list.splice(idx, 1);
+    saveLocal();
+    render();
+    pushState();
+  }
+
+  function popFirst() {
+    if (!state.list.length) return;
+    state.list.shift();
+    saveLocal();
+    render();
+    pushState();
+  }
+
+  function clearQueue() {
+    state.list = [];
+    saveLocal();
+    render();
+    pushState();
+  }
+
+  function pushState() {
+    saveLocal();
+    if (conn && conn.open) {
+      conn.send({ type: 'RGB_QUEUE_UPDATE', data: state });
+    } else {
+      connectOverlay();
+    }
+  }
+
+  function initPeer() {
+    if (peer) peer.destroy();
+    peer = new Peer();
+    peer.on('open', () => connectOverlay());
+    peer.on('error', () => {
+      const st = document.getElementById('connStatus');
+      st.textContent = 'CUBA LAGI...';
+      st.classList.remove('ok');
+    });
+  }
+
+  function connectOverlay() {
+    if (!peer || peer.disconnected || peer.destroyed) {
+      initPeer();
+      return;
+    }
+    const st = document.getElementById('connStatus');
+    st.textContent = 'MENYAMBUNG...';
+    st.classList.remove('ok');
+
+    try {
+      conn = peer.connect(ROOM_ID, { reliable: true });
+      conn.on('open', () => {
+        st.textContent = 'BERSAMBUNG (LIVE)';
+        st.classList.add('ok');
+        conn.send({ type: 'RGB_QUEUE_UPDATE', data: state });
+      });
+      conn.on('close', () => { st.textContent = 'TERPUTUS'; st.classList.remove('ok'); });
+      conn.on('error', () => { st.textContent = 'GAGAL SAMBUNG'; st.classList.remove('ok'); });
+    } catch (e) {
+      st.textContent = 'RALAT SAMBUNG';
+    }
+  }
+
+  render();
+  initPeer();
+  setInterval(() => { if (!conn || !conn.open) connectOverlay(); }, 2500);
+</script>
+</body>
+</html>

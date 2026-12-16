@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Overlay Queue Atas RGB</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Orbitron:wght@700;900&family=Rajdhani:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: transparent;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start; /* Atas landscape */
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  .rgb-queue-bar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 100%;
+    min-height: 42px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(7, 10, 20, 0.94);
+    border: 2px solid transparent;
+    background-image: linear-gradient(90deg, rgba(10, 14, 28, 0.96), rgba(6, 9, 18, 0.98)),
+                      linear-gradient(90deg, #ff0055, #ffaa00, #00ff88, #00d4ff, #9d00ff, #ff0055);
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+    background-size: 100% 100%, 300% 100%;
+    color: #ffffff;
+    overflow: hidden;
+    animation: rgbShift 4s linear infinite, topIn 0.38s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, topFloat 3.3s ease-in-out 0.38s infinite;
+  }
+
+  .rgb-queue-bar.hidden { display: none; }
+
+  .rgb-queue-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+    transform: skewX(-24deg);
+    animation: sheen 3.8s infinite ease-in-out;
+    pointer-events: none;
+  }
+
+  .q-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    padding-right: 10px;
+    border-right: 1px solid rgba(255, 255, 255, 0.2);
+    background: linear-gradient(90deg, #ff4d8d, #ffd000, #00f5a0, #00d9f5, #c084fc);
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: rgbShift 3s linear infinite;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .rgb-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    animation: dotRgb 2.4s linear infinite;
+  }
+
+  .q-list {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .q-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(16, 23, 44, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    animation: chipPop 0.28s ease-out backwards, chipBob 3.4s ease-in-out 0.28s infinite;
+    white-space: nowrap;
+  }
+
+  .q-num {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 900;
+    color: #94a3b8;
+  }
+
+  .q-name {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .q-mode {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+
+  .q-mode.friendly {
+    background: linear-gradient(135deg, #00f5a0, #00d9f5);
+    color: #041024;
+  }
+
+  .q-mode.review {
+    background: linear-gradient(135deg, #ff6ec7, #c084fc);
+    color: #160624;
+  }
+
+  @keyframes rgbShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes dotRgb {
+    0% { background: #ff0055; box-shadow: 0 0 8px #ff0055; }
+    25% { background: #ffaa00; box-shadow: 0 0 8px #ffaa00; }
+    50% { background: #00ff88; box-shadow: 0 0 8px #00ff88; }
+    75% { background: #00d4ff; box-shadow: 0 0 8px #00d4ff; }
+    100% { background: #ff0055; box-shadow: 0 0 8px #ff0055; }
+  }
+
+  @keyframes topIn {
+    0% { opacity: 0; transform: translateY(-24px) scale(0.94); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @keyframes topFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(2px); }
+  }
+
+  @keyframes chipPop {
+    0% { opacity: 0; transform: scale(0.9); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes chipBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-1.5px); }
+  }
+
+  @keyframes sheen {
+    0% { left: -120%; }
+    45% { left: 150%; }
+    100% { left: 150%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="rgb-queue-bar" id="qBar">
+  <div class="q-head">
+    <span class="rgb-dot"></span>
+    <span id="qTitle">QUEUE</span>
+  </div>
+  <div class="q-list" id="qList"></div>
+</div>
+
+<script>
+  const ROOM_ID = 'ef-rgb-queue-atas-2026-q2a7';
+  const STORAGE_KEY = 'ef_rgb_queue_atas_v1';
+
+  const DEFAULT_DATA = {
+    showBar: true,
+    title: 'QUEUE',
+    list: []
+  };
+
+  function replay(el) {
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = '';
+  }
+
+  function render(data, animate = true) {
+    const cfg = data || DEFAULT_DATA;
+    const bar = document.getElementById('qBar');
+    const list = cfg.list || [];
+
+    if (!cfg.showBar || list.length === 0) {
+      bar.classList.add('hidden');
+      return;
+    }
+
+    bar.classList.remove('hidden');
+    document.getElementById('qTitle').textContent = cfg.title || 'QUEUE';
+
+    document.getElementById('qList').innerHTML = list.map((item, idx) => {
+      const isRev = String(item.jenis || '').toUpperCase() === 'REVIEW';
+      return `
+        <div class="q-chip" style="animation-delay: ${(idx * 0.05).toFixed(2)}s, ${(idx * 0.16).toFixed(2)}s;">
+          <span class="q-num">#${idx + 1}</span>
+          <span class="q-name">${item.nama || ''}</span>
+          <span class="q-mode ${isRev ? 'review' : 'friendly'}">${isRev ? 'REVIEW' : 'FRIENDLY'}</span>
+        </div>
+      `;
+    }).join('');
+
+    if (animate) replay(bar);
+  }
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    render(saved ? JSON.parse(saved) : DEFAULT_DATA, true);
+  } catch (e) {
+    render(DEFAULT_DATA, true);
+  }
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === STORAGE_KEY && e.newValue) {
+      render(JSON.parse(e.newValue), true);
+    }
+  });
+
+  let peer = null;
+  function startHost() {
+    if (peer && !peer.destroyed) return;
+    peer = new Peer(ROOM_ID);
+
+    peer.on('connection', (conn) => {
+      conn.on('data', (payload) => {
+        if (payload && payload.type === 'RGB_QUEUE_UPDATE') {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload.data));
+          render(payload.data, true);
+        }
+      });
+    });
+
+    peer.on('disconnected', () => {
+      setTimeout(() => { if (peer && !peer.destroyed) peer.reconnect(); }, 2000);
+    });
+
+    peer.on('error', () => {
+      peer.destroy();
+      peer = null;
+      setTimeout(startHost, 2500);
+    });
+  }
+
+  startHost();
+</script>
+</body>
+</html>
